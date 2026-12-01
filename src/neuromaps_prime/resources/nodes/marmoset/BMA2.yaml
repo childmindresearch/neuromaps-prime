@@ -1,0 +1,14 @@
+BMA2:
+  species: marmoset
+  description: Brain/MINDS Marmoset Brain Atlas 2.0
+  references:
+  - citation: Gong, R., et al. (2026). Scientific Data, 13, 274.
+    doi: 10.1038/s41597-026-06601-z
+  surfaces:
+    167k:
+      sphere:
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.BMA2.0.sphere.surf.gii
+        right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/rh.BMA2.0.sphere.surf.gii
+      midthickness:
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.BMA2.0.mid.surf.gii
+        right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/rh.BMA2.0.mid.surf.gii

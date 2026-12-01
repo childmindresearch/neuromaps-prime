@@ -1,0 +1,13 @@
+Paxinos:
+  species: marmoset
+  description: Paxinos Marmoset template (MarMAP capped cortical surface)
+  references:
+  - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations Across
+      Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+    doi: 10.5281/zenodo.24698319
+  surfaces:
+    38k:
+      sphere:
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.Paxinos.sphere.surf.gii
+      midthickness:
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.Paxinos.mid.surf.gii

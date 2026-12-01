@@ -7,8 +7,11 @@ MBM:
   surfaces:
     38k:
       sphere:
-        left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a2d5798d9836c75278b86e2
-        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a2d574f2243b23cd8d3d56c
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.MBM3.0.sphere.surf.gii
+        right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/rh.MBM3.0.sphere.surf.gii
+      midthickness:
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.MBM3.0.mid.surf.gii
+        right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/rh.MBM3.0.mid.surf.gii
   volumes:
     50um:
       T2w: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6a2c10ee838ee07b3d30a310
