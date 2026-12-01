@@ -34,10 +34,22 @@
   to: fsaverage
   surfaces:
     Neuromaps:
+      4k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa1a4a3d4a661aa761e8
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa1eef1ed96e4a384bf2
+      8k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa3b91a60d6fd7a133c2
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa34ef1ed96e4a384bf9
       32k:
         sphere:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a17044383ffd4e634cc6e33
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a1704435720fc8dbacc710f
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa748f16d3ade3a132ea
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa75aeca6ab0b4384b09
       references:
       - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
         doi: 10.1038/s41592-022-01625-w
