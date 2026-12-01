@@ -16,8 +16,10 @@ written in lowercase as in neuromaps::
 
     src-{B}_to-{A}/src-{B}_to-{A}_den-{density}_hemi-{L|R}_sphere.surf.gii
 
-It derives each one from the forward transform at A's highest density, and
-checks it before writing:
+It derives each one from the forward transform at A's highest density, in a
+temporary directory, and moves it into ``OUTPUT_DIR`` only once it passes
+every check, so a sphere that fails one is never left where it could be
+uploaded:
 
 * it has as many vertices as B's sphere at that density;
 * every vertex lies on the sphere;
@@ -40,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import shutil
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -50,6 +53,7 @@ import numpy as np
 
 from neuromaps_prime.graph import NeuromapsGraph
 from neuromaps_prime.transforms.surface import surface_sphere_project_unproject
+from neuromaps_prime.transforms.utils import _get_density_key
 
 if TYPE_CHECKING:
     from neuromaps_prime.graph.models import SurfaceTransform
@@ -57,8 +61,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 Hemisphere = Literal["left", "right"]
-HEMISPHERES: tuple[Hemisphere, ...] = ("left", "right")
-HEMI_TAG = {"left": "L", "right": "R"}
+HEMI_TAG: dict[Hemisphere, str] = {"left": "L", "right": "R"}
 # Space names as they appear in file and folder names, where they differ.
 FILE_TAG = {"CIVET": "civet"}
 RADIUS_TOLERANCE = 1e-3
@@ -85,14 +88,9 @@ class Reverse:
     round_trip_max_deg: float
 
 
-def density_value(density: str) -> float:
-    """Numeric value of a density label such as ``'32k'``."""
-    return float(density.rstrip("k"))
-
-
 def load_sphere(path: str | Path) -> tuple[np.ndarray, np.ndarray]:
     """Vertex coordinates and triangles of a GIFTI sphere."""
-    image = nib.load(str(path))
+    image = nib.load(path)
     coords = np.asarray(image.darrays[0].data, dtype=np.float64)
     faces = np.asarray(image.darrays[1].data, dtype=np.int64)
     return coords, faces
@@ -152,7 +150,7 @@ def forward_transform(
             f"No {source} -> {target} sphere transform ({hemisphere}) at a density "
             f"where {source} has a sphere."
         )
-    return max(candidates, key=lambda transform: density_value(transform.density))
+    return max(candidates, key=lambda transform: _get_density_key(transform.density))
 
 
 def invert(
@@ -162,13 +160,15 @@ def invert(
     output_dir: Path,
     max_round_trip: float,
 ) -> Reverse:
-    """Write and check the reverse of ``forward`` at ``density``.
+    """Derive, check, and write the reverse of ``forward`` at ``density``.
 
     The reverse sphere carries ``forward.target_space``'s mesh at ``density``,
-    placed on ``forward.source_space``'s sphere.
+    placed on ``forward.source_space``'s sphere. It is derived and checked in a
+    temporary directory and moved into ``output_dir`` only if every check
+    passes.
 
     Raises:
-        ValueError: If the derived sphere fails a check.
+        ValueError: If the derived sphere fails a check; nothing is written.
     """
     source, target = forward.source_space, forward.target_space
     hemisphere = forward.hemisphere
@@ -182,46 +182,53 @@ def invert(
 
     folder = f"src-{FILE_TAG.get(target, target)}_to-{FILE_TAG.get(source, source)}"
     name = f"{folder}_den-{density}_hemi-{HEMI_TAG[hemisphere]}_sphere.surf.gii"
-    path = output_dir / folder / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    # B's mesh on B's sphere -> located on A's mesh in B's space -> A's space.
-    surface_sphere_project_unproject(
-        sphere_in=target_sphere,
-        sphere_project_to=forward_sphere,
-        sphere_unproject_from=source_sphere,
-        sphere_out=path,
-    )
 
-    coords, faces = load_sphere(path)
-    expected, _ = load_sphere(target_sphere)
-    if len(coords) != len(expected):
-        raise ValueError(f"{name}: {len(coords)} vertices, expected {len(expected)}.")
-
-    radius = np.linalg.norm(coords, axis=1)
-    spread = np.ptp(radius) / np.median(radius)
-    if spread > RADIUS_TOLERANCE:
-        raise ValueError(f"{name}: vertices are off the sphere (spread {spread:.2g}).")
-
-    flipped = flipped_triangles(coords, faces)
-    if flipped:
-        raise ValueError(f"{name}: {flipped} flipped triangles.")
-
-    # A's sphere -> B's space (forward) -> back to A's space (reverse).
     with tempfile.TemporaryDirectory() as scratch:
+        candidate = Path(scratch) / name
+        # B's mesh on B's sphere -> located on A's mesh in B's space -> A's space.
+        surface_sphere_project_unproject(
+            sphere_in=target_sphere,
+            sphere_project_to=forward_sphere,
+            sphere_unproject_from=source_sphere,
+            sphere_out=candidate,
+        )
+
+        coords, faces = load_sphere(candidate)
+        expected, _ = load_sphere(target_sphere)
+        if len(coords) != len(expected):
+            raise ValueError(
+                f"{name}: {len(coords)} vertices, expected {len(expected)}."
+            )
+
+        radius = np.linalg.norm(coords, axis=1)
+        spread = np.ptp(radius) / np.median(radius)
+        if spread > RADIUS_TOLERANCE:
+            raise ValueError(
+                f"{name}: vertices are off the sphere (spread {spread:.2g})."
+            )
+
+        flipped = flipped_triangles(coords, faces)
+        if flipped:
+            raise ValueError(f"{name}: {flipped} flipped triangles.")
+
+        # A's sphere -> B's space (forward) -> back to A's space (reverse).
         round_trip = Path(scratch) / "round_trip.surf.gii"
         surface_sphere_project_unproject(
             sphere_in=forward_sphere,
             sphere_project_to=target_sphere,
-            sphere_unproject_from=path,
+            sphere_unproject_from=candidate,
             sphere_out=round_trip,
         )
         error = angles_deg(load_sphere(round_trip)[0], load_sphere(source_sphere)[0])
+        if np.median(error) > max_round_trip:
+            raise ValueError(
+                f"{name}: round trip moves vertices a median "
+                f"{np.median(error):.3f} deg (limit {max_round_trip} deg)."
+            )
 
-    if np.median(error) > max_round_trip:
-        raise ValueError(
-            f"{name}: round trip moves vertices a median {np.median(error):.3f} deg "
-            f"(limit {max_round_trip} deg)."
-        )
+        path = output_dir / folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(candidate, path)
 
     return Reverse(
         forward=forward,
@@ -265,7 +272,7 @@ def main() -> None:
     logger.info("Inverting %s", ", ".join(f"{s} -> {t}" for s, t in edges))
 
     for source, target in edges:
-        for hemisphere in HEMISPHERES:
+        for hemisphere in HEMI_TAG:
             forward = forward_transform(graph, source, target, hemisphere)
             densities = sorted(
                 {
@@ -274,7 +281,7 @@ def main() -> None:
                         space=target, hemisphere=hemisphere, resource_type="sphere"
                     )
                 },
-                key=density_value,
+                key=_get_density_key,
             )
             for density in densities:
                 reverse = invert(
