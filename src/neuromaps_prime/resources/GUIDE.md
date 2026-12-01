@@ -168,5 +168,5 @@ for annot in node.volume_annotations:
 ## Known limitations
 
 - **Transform format.** Composite warps are preferred. `VolumeTransformOps` applies a transform with ANTs (`antsApplyTransforms`, single transform file). FSL FNIRT fields and FLIRT `.mat` files are not ANTs format. They can be registered in the graph, but warping with them through the graph will not work until they are converted (for example to an ANTs composite warp) and listed as `composite`.
-- **Direction.** The edge above only goes `BigMac` → `F99`. The reverse needs its own inverted warp.
+- **Direction.** The edge above only goes `BigMac` → `F99`. The reverse needs its own inverted warp. For a surface edge, `scripts/invert_surface_transforms.py` derives the reverse sphere from the forward one.
 - **Missing files.** A node or edge whose files are absent from disk is unusable. Make sure the paths exist on each machine, and keep unpublished references out of a shared YAML.

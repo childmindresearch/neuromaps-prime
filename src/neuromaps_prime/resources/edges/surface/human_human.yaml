@@ -14,6 +14,36 @@
       - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
         doi: 10.1038/s41592-022-01625-w
 
+- from: fsLR
+  to: CIVET
+  surfaces:
+    Neuromaps:
+      4k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03adceff7e7d0bf06875
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ab637cad2d30249229
+      8k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ad637cad2d3024922b
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ac8e693446f3248e94
+      10k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ab2f8812d5edeb8d8d
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ac264a7718132491c0
+      32k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03aeb88c15ccf2eb912a
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ad8e693446f3248e96
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ae8acf3c46bdeb9146
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03af8e693446f3248e99
+      references:
+      - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
+        doi: 10.1038/s41592-022-01625-w
+      notes:
+      - 'Inverted from the CIVET to fsLR sphere at 164k with wb_command -surface-sphere-project-unproject (scripts/invert_surface_transforms.py).'
+
 - from: CIVET
   to: fsaverage
   surfaces:
@@ -29,6 +59,24 @@
       references:
       - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
         doi: 10.1038/s41592-022-01625-w
+
+- from: fsaverage
+  to: CIVET
+  surfaces:
+    Neuromaps:
+      10k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03e88421999554248e58
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03e8728d053b4ceb8dc5
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03e8b88c15ccf2eb9141
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03e8728d053b4ceb8dc7
+      references:
+      - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
+        doi: 10.1038/s41592-022-01625-w
+      notes:
+      - 'Inverted from the CIVET to fsaverage sphere at 164k with wb_command -surface-sphere-project-unproject (scripts/invert_surface_transforms.py).'
 
 - from: fsLR
   to: fsaverage
@@ -53,6 +101,24 @@
       references:
       - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
         doi: 10.1038/s41592-022-01625-w
+
+- from: fsaverage
+  to: fsLR
+  surfaces:
+    Neuromaps:
+      10k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f040537fc8a6db8f06819
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f0404728d053b4ceb8ddf
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f04062f8812d5edeb8df8
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f04052f8812d5edeb8df5
+      references:
+      - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
+        doi: 10.1038/s41592-022-01625-w
+      notes:
+      - 'Inverted from the fsLR to fsaverage sphere at 32k with wb_command -surface-sphere-project-unproject (scripts/invert_surface_transforms.py).'
 
 - from: BigBrain
   to: fsLR
@@ -127,3 +193,33 @@
         doi: 10.1038/s41592-024-02346-y
       notes:
       - 'files downloaded from TemplateFlow: https://github.com/templateflow/tpl-onavg'
+
+- from: fsLR
+  to: onavg
+  surfaces:
+    tpl_onvg:
+      4k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c82b5caa3539f0682c
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c82f8812d5edeb8db6
+      8k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c82b5caa3539f0682e
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c72b5caa3539f0682a
+      10k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c7cd2108c7abf06b32
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c8637cad2d30249234
+      32k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ca2b5caa3539f06833
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c9264a7718132491f3
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ca728d053b4ceb8d9d
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ca637cad2d30249236
+      references:
+      - citation: Feilong, M, et al. 2024. Nat Methods 21, 1736–1742
+        doi: 10.1038/s41592-024-02346-y
+      notes:
+      - 'Inverted from the onavg to fsLR sphere at 41k with wb_command -surface-sphere-project-unproject (scripts/invert_surface_transforms.py).'
