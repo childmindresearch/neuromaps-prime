@@ -1,6 +1,12 @@
 NenckiMonash:
   species: marmoset
-  description: Nencki-Monash Marmoset template
+  description: Nencki-Monash Marmoset template (MarMAP capped cortical surface)
+  references:
+  - citation: 'Majka, P., et al. (2021). NeuroImage, 226, 117625.'
+    doi: 10.1016/j.neuroimage.2020.117625
+  - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations Across
+      Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+    doi: 10.5281/zenodo.24698319
   surfaces:
     39k:
       sphere:
