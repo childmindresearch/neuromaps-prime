@@ -95,9 +95,7 @@ class TestSurfaceToSurfaceTransformer:
         assert result == mock_output
 
     def test_metric_resampling_method_forwarded(
-        self,
-        mock_transformer: NeuromapsGraph,
-        basic_params: BasicParams,
+        self, mock_transformer: NeuromapsGraph, basic_params: BasicParams
     ) -> None:
         """Test that the requested metric resampling method is forwarded."""
         with patch(
@@ -548,9 +546,7 @@ class TestTransformSurface:
             if transformer_type == "metric"
             else "neuromaps_prime.graph.transforms.surface.label_resample"
         )
-        with patch(
-            resample_fn, return_value=resample_result
-        ) as mock_resample:
+        with patch(resample_fn, return_value=resample_result) as mock_resample:
             result = mock_ops.surface_ops.transform_surface(
                 transformer_type=transformer_type,
                 metric_resampling_method="BARYCENTRIC",
@@ -560,9 +556,7 @@ class TestTransformSurface:
         assert result == expected_out
         assert isinstance(result, models.TransformResult)
         assert mock_resample.call_args.kwargs["method"] == (
-            "BARYCENTRIC"
-            if transformer_type == "metric"
-            else "ADAP_BARY_AREA"
+            "BARYCENTRIC" if transformer_type == "metric" else "ADAP_BARY_AREA"
         )
 
     def test_source_density_estimated_when_none(

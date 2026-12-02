@@ -114,10 +114,7 @@ class TestTransformSurfaceToVolume:
         mock_wb.assert_called_once()
 
     def test_metric_resampling_method_forwarded(
-        self,
-        mock_ops: NeuromapsGraph,
-        basic_params: BasicParams,
-        tmp_path: Path,
+        self, mock_ops: NeuromapsGraph, basic_params: BasicParams, tmp_path: Path
     ) -> None:
         """Test that the requested metric resampling method is forwarded."""
         out_surface = tmp_path / "out.shape.gii"
