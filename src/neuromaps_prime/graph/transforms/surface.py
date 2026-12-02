@@ -117,6 +117,9 @@ class SurfaceTransformOps(BaseModel):
         target_space: str,
         hemisphere: Literal["left", "right"],
         output_file_path: str,
+        metric_resampling_method: Literal[
+            "ADAP_BARY_AREA", "BARYCENTRIC"
+        ] = "ADAP_BARY_AREA",
         source_density: str | None = None,
         target_density: str | None = None,
         area_resource: str = "midthickness",
@@ -137,6 +140,8 @@ class SurfaceTransformOps(BaseModel):
             target_space: Target brain template space.
             hemisphere: ``'left'`` or ``'right'``.
             output_file_path: Path for the resampled output file.
+            metric_resampling_method: Method used for metric resampling.
+                Defaults to ``'ADAP_BARY_AREA'``.
             source_density: Source mesh density. Estimated from input_file
                 when ``None``.
             target_density: Target mesh density. Highest available used when
@@ -227,22 +232,12 @@ class SurfaceTransformOps(BaseModel):
                     output_file_path=output_file_path,
                 ).label_out
             case "metric":
-                resampling_method = (
-                    "BARYCENTRIC"
-                    if sphere_transform.provider == "BigBrainWarp"
-                    else "ADAP_BARY_AREA"
-                )
-
                 output_path = metric_resample(
                     input_file_path=input_file,
                     current_sphere=sphere_transform.fetch(),
                     new_sphere=new_sphere,
-                    method=resampling_method,
-                    area_surfs=(
-                        None
-                        if resampling_method == "BARYCENTRIC"
-                        else {"current-area": current_area, "new-area": new_area}
-                    ),
+                    method=metric_resampling_method,
+                    area_surfs={"current-area": current_area, "new-area": new_area},
                     output_file_path=output_file_path,
                 ).metric_out
 
@@ -276,6 +271,9 @@ class SurfaceTransformOps(BaseModel):
         target_space: str,
         hemisphere: Literal["left", "right"],
         output_file_path: str,
+        metric_resampling_method: Literal[
+            "ADAP_BARY_AREA", "BARYCENTRIC"
+        ] = "ADAP_BARY_AREA",
         source_density: str | None = None,
         target_density: str | None = None,
         area_resource: str = "midthickness",
@@ -297,6 +295,8 @@ class SurfaceTransformOps(BaseModel):
             target_space: Target brain template space.
             hemisphere: ``'left'`` or ``'right'``.
             output_file_path: Path for the resampled output file.
+            metric_resampling_method: Method used for metric resampling.
+                Defaults to ``'ADAP_BARY_AREA'``.
             source_density: Source mesh density. Estimated from input_file
                 when ``None``.
             target_density: Target mesh density. Highest available used when
@@ -327,6 +327,7 @@ class SurfaceTransformOps(BaseModel):
             target_space=target_space,
             hemisphere=hemisphere,
             output_file_path=out_surface_fname,
+            metric_resampling_method=metric_resampling_method,
             source_density=source_density,
             target_density=target_density,
             area_resource=area_resource,
