@@ -227,12 +227,22 @@ class SurfaceTransformOps(BaseModel):
                     output_file_path=output_file_path,
                 ).label_out
             case "metric":
+                resampling_method = (
+                    "BARYCENTRIC"
+                    if sphere_transform.provider == "BigBrainWarp"
+                    else "ADAP_BARY_AREA"
+                )
+
                 output_path = metric_resample(
                     input_file_path=input_file,
                     current_sphere=sphere_transform.fetch(),
                     new_sphere=new_sphere,
-                    method="ADAP_BARY_AREA",
-                    area_surfs={"current-area": current_area, "new-area": new_area},
+                    method=resampling_method,
+                    area_surfs=(
+                        None
+                        if resampling_method == "BARYCENTRIC"
+                        else {"current-area": current_area, "new-area": new_area}
+                    ),
                     output_file_path=output_file_path,
                 ).metric_out
 
