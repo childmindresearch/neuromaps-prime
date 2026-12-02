@@ -1,0 +1,9 @@
+seed,scope,hemisphere,mean_pearson_r
+caudal,connected,left,0.91680598148023
+lateral,connected,left,0.770211326659231
+dorsal,connected,left,0.8883464065212985
+all,connected,left,0.8584545715535865
+caudal,direct,left,0.951698011904394
+lateral,direct,left,0.8936780324846199
+dorsal,direct,left,0.9274909169854239
+all,direct,left,0.9242889871248124

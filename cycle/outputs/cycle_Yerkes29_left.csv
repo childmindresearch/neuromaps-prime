@@ -1,0 +1,2 @@
+path,n_hops,pearson_r,max_abs_diff
+Yerkes29 -> fsLR -> Yerkes19 -> Yerkes29,3,0.39422914275359744,0.30270277708768845

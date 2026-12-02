@@ -2,12 +2,13 @@ Cycle test results — origin: fsLR, hemisphere: right
 ----------------------------------------------------------------------------------
 Transformation path                               Hops   Pearson r     Max |delta|
 ----------------------------------------------------------------------------------
-fsLR -> Yerkes19 -> fsLR                             2    0.999970       1.075e+04
-fsLR -> Yerkes19 -> D99 -> Yerkes19 -> fsLR          4    0.986710       1.037e+05
-fsLR -> Yerkes19 -> NMT2Asym -> Yerkes19 -> fsLR     4    0.984744       1.168e+05
-fsLR -> Yerkes19 -> MEBRAINS -> Yerkes19 -> fsLR     4    0.776654       2.552e+05
-fsLR -> Yerkes19 -> NMT2Sym -> Yerkes19 -> fsLR      4    0.633404       2.385e+05
-fsLR -> Yerkes19 -> CIVETNMT -> Yerkes19 -> fsLR     4   -0.063705       3.645e+05
+fsLR -> Yerkes19 -> fsLR                             2    0.999970       1.100e+04
+fsLR -> Yerkes19 -> MEBRAINS -> Yerkes19 -> fsLR     4    0.999961       1.134e+04
+fsLR -> Yerkes19 -> F99 -> Yerkes19 -> fsLR          4    0.999960       1.041e+04
+fsLR -> Yerkes19 -> D99 -> Yerkes19 -> fsLR          4    0.999950       1.078e+04
+fsLR -> Yerkes19 -> NMT2Sym -> Yerkes19 -> fsLR      4    0.999924       1.380e+04
+fsLR -> Yerkes19 -> NMT2Asym -> Yerkes19 -> fsLR     4    0.999914       1.643e+04
+fsLR -> Yerkes19 -> CIVETNMT -> Yerkes19 -> fsLR     4    0.999133       3.514e+04
 ----------------------------------------------------------------------------------
-Total cycles: 6
-Mean Pearson r: 0.719629
+Total cycles: 7
+Mean Pearson r: 0.999830

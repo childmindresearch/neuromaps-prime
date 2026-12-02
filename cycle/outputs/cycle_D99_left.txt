@@ -2,82 +2,95 @@ Cycle test results — origin: D99, hemisphere: left
 --------------------------------------------------------------------------------
 Transformation path                             Hops   Pearson r     Max |delta|
 --------------------------------------------------------------------------------
-D99 -> CIVETNMT -> D99                             2    0.997513       3.530e-02
-D99 -> Yerkes19 -> fsLR -> Yerkes19 -> D99         4    0.988444       8.626e+04
-D99 -> Yerkes19 -> D99                             2    0.988392       8.644e+04
-D99 -> CIVETNMT -> NMT2Sym -> CIVETNMT -> D99      4    0.985329       7.785e-02
-D99 -> NMT2Asym -> D99                             2    0.980968       9.436e+04
-D99 -> NMT2Asym -> Yerkes19 -> D99                 3    0.979076       1.052e+05
-D99 -> Yerkes19 -> NMT2Asym -> Yerkes19 -> D99     4    0.974173       1.048e+05
-D99 -> Yerkes19 -> NMT2Asym -> D99                 3    0.971879       9.792e+04
-D99 -> NMT2Asym -> Yerkes19 -> NMT2Asym -> D99     4    0.963802       1.151e+05
-D99 -> Yerkes19 -> CIVETNMT -> NMT2Sym -> D99      4    0.956895       1.256e+05
-D99 -> CIVETNMT -> MEBRAINS -> CIVETNMT -> D99     4    0.912975       1.161e-01
-D99 -> Yerkes19 -> CIVETNMT -> MEBRAINS -> D99     4    0.897643       1.965e+05
-D99 -> MEBRAINS -> Yerkes19 -> D99                 3    0.890019       1.483e+05
-D99 -> MEBRAINS -> NMT2Asym -> Yerkes19 -> D99     4    0.885821       1.794e+05
-D99 -> MEBRAINS -> D99                             2    0.885789       1.497e+05
-D99 -> MEBRAINS -> CIVETNMT -> NMT2Sym -> D99      4    0.882436       1.769e+05
-D99 -> NMT2Asym -> MEBRAINS -> Yerkes19 -> D99     4    0.880577       1.474e+05
-D99 -> MEBRAINS -> NMT2Asym -> D99                 3    0.878089       1.884e+05
-D99 -> Yerkes19 -> MEBRAINS -> Yerkes19 -> D99     4    0.875416       1.530e+05
-D99 -> MEBRAINS -> Yerkes19 -> NMT2Asym -> D99     4    0.874038       1.558e+05
-D99 -> NMT2Asym -> MEBRAINS -> D99                 3    0.871736       1.485e+05
-D99 -> NMT2Asym -> Yerkes19 -> MEBRAINS -> D99     4    0.869881       1.527e+05
-D99 -> Yerkes19 -> NMT2Asym -> MEBRAINS -> D99     4    0.868902       1.629e+05
-D99 -> Yerkes19 -> MEBRAINS -> D99                 3    0.868580       1.599e+05
-D99 -> NMT2Asym -> MEBRAINS -> NMT2Asym -> D99     4    0.863497       1.806e+05
-D99 -> Yerkes19 -> MEBRAINS -> NMT2Asym -> D99     4    0.858558       1.883e+05
-D99 -> Yerkes19 -> CIVETNMT -> D99                 3    0.835163       2.740e+05
-D99 -> NMT2Asym -> Yerkes19 -> CIVETNMT -> D99     4    0.830923       2.432e+05
-D99 -> CIVETNMT -> MEBRAINS -> D99                 3    0.817725       1.713e-01
-D99 -> CIVETNMT -> MEBRAINS -> Yerkes19 -> D99     4    0.812549       1.767e-01
-D99 -> CIVETNMT -> MEBRAINS -> NMT2Asym -> D99     4    0.804160       1.707e-01
-D99 -> NMT2Sym -> Yerkes19 -> D99                  3    0.789137       2.481e+05
-D99 -> CIVETNMT -> NMT2Sym -> MEBRAINS -> D99      4    0.789124       2.078e-01
-D99 -> NMT2Sym -> CIVETNMT -> NMT2Sym -> D99       4    0.766486       2.562e+05
-D99 -> NMT2Sym -> D99                              2    0.763584       2.608e+05
-D99 -> CIVETNMT -> NMT2Sym -> D99                  3    0.756571       2.416e-01
-D99 -> Yerkes19 -> NMT2Sym -> Yerkes19 -> D99      4    0.747877       2.624e+05
-D99 -> CIVETNMT -> NMT2Sym -> Yerkes19 -> D99      4    0.742304       2.463e-01
-D99 -> NMT2Sym -> Yerkes19 -> NMT2Asym -> D99      4    0.735552       2.735e+05
-D99 -> Yerkes19 -> NMT2Sym -> D99                  3    0.735163       2.843e+05
-D99 -> MEBRAINS -> Yerkes19 -> CIVETNMT -> D99     4    0.731502       2.552e+05
-D99 -> NMT2Asym -> Yerkes19 -> NMT2Sym -> D99      4    0.721486       2.784e+05
-D99 -> MEBRAINS -> CIVETNMT -> MEBRAINS -> D99     4    0.715339       2.267e+05
-D99 -> MEBRAINS -> CIVETNMT -> D99                 3    0.715138       2.829e+05
-D99 -> NMT2Asym -> MEBRAINS -> CIVETNMT -> D99     4    0.711845       2.812e+05
-D99 -> CIVETNMT -> MEBRAINS -> NMT2Sym -> D99      4    0.705280       2.922e-01
-D99 -> Yerkes19 -> MEBRAINS -> CIVETNMT -> D99     4    0.687137       2.910e+05
-D99 -> MEBRAINS -> NMT2Asym -> MEBRAINS -> D99     4    0.670990       2.302e+05
-D99 -> MEBRAINS -> NMT2Sym -> Yerkes19 -> D99      4    0.669569       2.806e+05
-D99 -> MEBRAINS -> Yerkes19 -> MEBRAINS -> D99     4    0.668088       2.276e+05
-D99 -> MEBRAINS -> Yerkes19 -> NMT2Sym -> D99      4    0.650490       2.829e+05
-D99 -> MEBRAINS -> NMT2Sym -> D99                  3    0.645293       2.942e+05
-D99 -> NMT2Sym -> CIVETNMT -> MEBRAINS -> D99      4    0.639296       3.183e+05
-D99 -> NMT2Sym -> MEBRAINS -> D99                  3    0.637826       3.091e+05
-D99 -> NMT2Sym -> Yerkes19 -> MEBRAINS -> D99      4    0.637486       3.129e+05
-D99 -> NMT2Sym -> MEBRAINS -> Yerkes19 -> D99      4    0.637203       3.204e+05
-D99 -> NMT2Asym -> MEBRAINS -> NMT2Sym -> D99      4    0.627744       3.055e+05
-D99 -> Yerkes19 -> MEBRAINS -> NMT2Sym -> D99      4    0.621681       3.016e+05
-D99 -> Yerkes19 -> NMT2Sym -> MEBRAINS -> D99      4    0.619168       3.262e+05
-D99 -> NMT2Sym -> MEBRAINS -> NMT2Asym -> D99      4    0.614917       2.955e+05
-D99 -> NMT2Sym -> CIVETNMT -> D99                  3    0.572567       3.179e+05
-D99 -> NMT2Sym -> Yerkes19 -> CIVETNMT -> D99      4    0.559782       3.255e+05
-D99 -> Yerkes19 -> NMT2Sym -> CIVETNMT -> D99      4    0.543190       3.304e+05
-D99 -> MEBRAINS -> NMT2Sym -> MEBRAINS -> D99      4    0.500787       2.986e+05
-D99 -> MEBRAINS -> NMT2Sym -> CIVETNMT -> D99      4    0.457607       3.234e+05
-D99 -> NMT2Sym -> Yerkes19 -> NMT2Sym -> D99       4    0.405849       3.631e+05
-D99 -> NMT2Sym -> MEBRAINS -> CIVETNMT -> D99      4    0.404858       3.425e+05
-D99 -> NMT2Sym -> MEBRAINS -> NMT2Sym -> D99       4    0.297911       3.509e+05
-D99 -> Yerkes19 -> CIVETNMT -> Yerkes19 -> D99     4    0.245673       3.621e+05
-D99 -> CIVETNMT -> Yerkes19 -> D99                 3    0.236294       3.803e-01
-D99 -> MEBRAINS -> CIVETNMT -> Yerkes19 -> D99     4    0.225946       3.314e+05
-D99 -> CIVETNMT -> Yerkes19 -> NMT2Asym -> D99     4    0.207424       3.816e-01
-D99 -> CIVETNMT -> Yerkes19 -> CIVETNMT -> D99     4    0.192976       3.085e-01
-D99 -> CIVETNMT -> Yerkes19 -> MEBRAINS -> D99     4    0.166618       3.463e-01
-D99 -> NMT2Sym -> CIVETNMT -> Yerkes19 -> D99      4    0.097329       3.556e+05
-D99 -> CIVETNMT -> Yerkes19 -> NMT2Sym -> D99      4   -0.051537       3.781e-01
+D99 -> MEBRAINS -> D99                             2    0.999983       7.735e+03
+D99 -> MEBRAINS -> Yerkes19 -> MEBRAINS -> D99     4    0.999975       1.101e+04
+D99 -> MEBRAINS -> NMT2Sym -> MEBRAINS -> D99      4    0.999971       1.239e+04
+D99 -> MEBRAINS -> NMT2Asym -> MEBRAINS -> D99     4    0.999970       9.027e+03
+D99 -> NMT2Sym -> D99                              2    0.999968       1.130e+04
+D99 -> NMT2Asym -> D99                             2    0.999962       1.031e+04
+D99 -> NMT2Sym -> MEBRAINS -> NMT2Sym -> D99       4    0.999958       1.310e+04
+D99 -> NMT2Asym -> MEBRAINS -> NMT2Asym -> D99     4    0.999950       1.014e+04
+D99 -> NMT2Sym -> Yerkes19 -> NMT2Sym -> D99       4    0.999950       1.301e+04
+D99 -> NMT2Sym -> CIVETNMT -> NMT2Sym -> D99       4    0.999949       1.167e+04
+D99 -> NMT2Asym -> Yerkes19 -> NMT2Asym -> D99     4    0.999940       1.960e+04
+D99 -> CIVETNMT -> D99                             2    0.999412       1.432e+04
+D99 -> CIVETNMT -> NMT2Sym -> CIVETNMT -> D99      4    0.999405       1.552e+04
+D99 -> MEBRAINS -> CIVETNMT -> MEBRAINS -> D99     4    0.999301       4.501e+04
+D99 -> CIVETNMT -> MEBRAINS -> CIVETNMT -> D99     4    0.998788       2.693e+04
+D99 -> Yerkes19 -> MEBRAINS -> Yerkes19 -> D99     4    0.998154       3.274e+04
+D99 -> Yerkes19 -> F99 -> Yerkes19 -> D99          4    0.998152       3.298e+04
+D99 -> Yerkes19 -> NMT2Asym -> Yerkes19 -> D99     4    0.998150       3.289e+04
+D99 -> Yerkes19 -> NMT2Sym -> Yerkes19 -> D99      4    0.998147       3.330e+04
+D99 -> Yerkes19 -> D99                             2    0.998139       3.395e+04
+D99 -> Yerkes19 -> fsLR -> Yerkes19 -> D99         4    0.998067       3.309e+04
+D99 -> CIVETNMT -> Yerkes19 -> CIVETNMT -> D99     4    0.996492       4.696e+04
+D99 -> NMT2Sym -> NMT2Asym -> D99                  3    0.996356       4.317e+04
+D99 -> CIVETNMT -> NMT2Asym -> D99                 3    0.996319       4.454e+04
+D99 -> NMT2Asym -> MEBRAINS -> NMT2Sym -> D99      4    0.996058       4.117e+04
+D99 -> NMT2Sym -> MEBRAINS -> NMT2Asym -> D99      4    0.995954       4.055e+04
+D99 -> Yerkes19 -> CIVETNMT -> D99                 3    0.995797       4.117e+04
+D99 -> MEBRAINS -> CIVETNMT -> D99                 3    0.995706       4.841e+04
+D99 -> CIVETNMT -> NMT2Sym -> NMT2Asym -> D99      4    0.995694       4.213e+04
+D99 -> NMT2Asym -> Yerkes19 -> NMT2Sym -> D99      4    0.995662       4.715e+04
+D99 -> CIVETNMT -> MEBRAINS -> D99                 3    0.995507       4.421e+04
+D99 -> NMT2Sym -> Yerkes19 -> NMT2Asym -> D99      4    0.995433       4.825e+04
+D99 -> NMT2Sym -> MEBRAINS -> CIVETNMT -> D99      4    0.995312       6.375e+04
+D99 -> CIVETNMT -> MEBRAINS -> NMT2Sym -> D99      4    0.995218       6.242e+04
+D99 -> NMT2Sym -> CIVETNMT -> D99                  3    0.995077       5.342e+04
+D99 -> NMT2Sym -> NMT2Asym -> MEBRAINS -> D99      4    0.994737       4.973e+04
+D99 -> MEBRAINS -> NMT2Sym -> D99                  3    0.994731       5.131e+04
+D99 -> NMT2Sym -> MEBRAINS -> D99                  3    0.994705       5.069e+04
+D99 -> Yerkes19 -> CIVETNMT -> Yerkes19 -> D99     4    0.994572       5.807e+04
+D99 -> Yerkes19 -> CIVETNMT -> MEBRAINS -> D99     4    0.994548       5.259e+04
+D99 -> CIVETNMT -> NMT2Sym -> D99                  3    0.994437       5.618e+04
+D99 -> CIVETNMT -> Yerkes19 -> D99                 3    0.994253       4.988e+04
+D99 -> CIVETNMT -> MEBRAINS -> Yerkes19 -> D99     4    0.993716       5.035e+04
+D99 -> NMT2Sym -> Yerkes19 -> MEBRAINS -> D99      4    0.993695       5.638e+04
+D99 -> MEBRAINS -> Yerkes19 -> NMT2Sym -> D99      4    0.993686       5.366e+04
+D99 -> MEBRAINS -> CIVETNMT -> NMT2Asym -> D99     4    0.993652       5.437e+04
+D99 -> Yerkes19 -> MEBRAINS -> CIVETNMT -> D99     4    0.993597       4.550e+04
+D99 -> Yerkes19 -> CIVETNMT -> NMT2Asym -> D99     4    0.993419       6.552e+04
+D99 -> CIVETNMT -> MEBRAINS -> NMT2Asym -> D99     4    0.993100       6.165e+04
+D99 -> NMT2Asym -> MEBRAINS -> CIVETNMT -> D99     4    0.992998       6.807e+04
+D99 -> NMT2Asym -> Yerkes19 -> MEBRAINS -> D99     4    0.992960       6.518e+04
+D99 -> NMT2Asym -> MEBRAINS -> D99                 3    0.992911       5.148e+04
+D99 -> MEBRAINS -> NMT2Asym -> D99                 3    0.992782       5.213e+04
+D99 -> MEBRAINS -> Yerkes19 -> NMT2Asym -> D99     4    0.992715       6.251e+04
+D99 -> Yerkes19 -> MEBRAINS -> D99                 3    0.992698       5.585e+04
+D99 -> MEBRAINS -> CIVETNMT -> Yerkes19 -> D99     4    0.992659       7.475e+04
+D99 -> NMT2Sym -> CIVETNMT -> MEBRAINS -> D99      4    0.992638       4.970e+04
+D99 -> MEBRAINS -> Yerkes19 -> D99                 3    0.992601       5.175e+04
+D99 -> NMT2Sym -> CIVETNMT -> NMT2Asym -> D99      4    0.992568       6.971e+04
+D99 -> NMT2Sym -> NMT2Asym -> Yerkes19 -> D99      4    0.992568       7.288e+04
+D99 -> Yerkes19 -> NMT2Asym -> MEBRAINS -> D99     4    0.992550       6.595e+04
+D99 -> MEBRAINS -> NMT2Asym -> Yerkes19 -> D99     4    0.992462       6.238e+04
+D99 -> MEBRAINS -> NMT2Sym -> NMT2Asym -> D99      4    0.992453       6.143e+04
+D99 -> CIVETNMT -> NMT2Asym -> MEBRAINS -> D99     4    0.992252       5.413e+04
+D99 -> Yerkes19 -> CIVETNMT -> NMT2Sym -> D99      4    0.992161       5.334e+04
+D99 -> MEBRAINS -> NMT2Sym -> Yerkes19 -> D99      4    0.992078       7.089e+04
+D99 -> MEBRAINS -> CIVETNMT -> NMT2Sym -> D99      4    0.992012       5.081e+04
+D99 -> Yerkes19 -> NMT2Sym -> MEBRAINS -> D99      4    0.991936       7.020e+04
+D99 -> MEBRAINS -> NMT2Sym -> CIVETNMT -> D99      4    0.991666       8.144e+04
+D99 -> NMT2Sym -> Yerkes19 -> D99                  3    0.991584       7.033e+04
+D99 -> NMT2Sym -> MEBRAINS -> Yerkes19 -> D99      4    0.991469       7.365e+04
+D99 -> Yerkes19 -> MEBRAINS -> NMT2Sym -> D99      4    0.991427       8.241e+04
+D99 -> Yerkes19 -> NMT2Sym -> D99                  3    0.991349       7.700e+04
+D99 -> NMT2Asym -> Yerkes19 -> D99                 3    0.991126       7.939e+04
+D99 -> Yerkes19 -> NMT2Asym -> D99                 3    0.990792       8.882e+04
+D99 -> NMT2Asym -> MEBRAINS -> Yerkes19 -> D99     4    0.990356       7.780e+04
+D99 -> CIVETNMT -> NMT2Asym -> Yerkes19 -> D99     4    0.990246       8.136e+04
+D99 -> CIVETNMT -> NMT2Sym -> MEBRAINS -> D99      4    0.990246       8.745e+04
+D99 -> Yerkes19 -> MEBRAINS -> NMT2Asym -> D99     4    0.990152       8.477e+04
+D99 -> Yerkes19 -> NMT2Sym -> NMT2Asym -> D99      4    0.989439       9.685e+04
+D99 -> NMT2Asym -> Yerkes19 -> CIVETNMT -> D99     4    0.989411       1.002e+05
+D99 -> MEBRAINS -> Yerkes19 -> CIVETNMT -> D99     4    0.989009       6.679e+04
+D99 -> NMT2Sym -> Yerkes19 -> CIVETNMT -> D99      4    0.988915       9.010e+04
+D99 -> Yerkes19 -> NMT2Sym -> CIVETNMT -> D99      4    0.987677       9.140e+04
+D99 -> NMT2Sym -> CIVETNMT -> Yerkes19 -> D99      4    0.987419       7.115e+04
+D99 -> CIVETNMT -> Yerkes19 -> MEBRAINS -> D99     4    0.986930       7.133e+04
+D99 -> CIVETNMT -> NMT2Sym -> Yerkes19 -> D99      4    0.986870       8.802e+04
+D99 -> CIVETNMT -> Yerkes19 -> NMT2Sym -> D99      4    0.984810       9.859e+04
+D99 -> CIVETNMT -> Yerkes19 -> NMT2Asym -> D99     4    0.983099       1.081e+05
 --------------------------------------------------------------------------------
-Total cycles: 76
-Mean Pearson r: 0.699572
+Total cycles: 89
+Mean Pearson r: 0.994098

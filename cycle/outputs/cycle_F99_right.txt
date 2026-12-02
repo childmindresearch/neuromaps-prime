@@ -1,0 +1,14 @@
+Cycle test results — origin: F99, hemisphere: right
+--------------------------------------------------------------------------------
+Transformation path                             Hops   Pearson r     Max |delta|
+--------------------------------------------------------------------------------
+F99 -> Yerkes19 -> F99                             2    0.999981       1.627e+04
+F99 -> Yerkes19 -> MEBRAINS -> Yerkes19 -> F99     4    0.999979       1.611e+04
+F99 -> Yerkes19 -> D99 -> Yerkes19 -> F99          4    0.999973       1.521e+04
+F99 -> Yerkes19 -> NMT2Sym -> Yerkes19 -> F99      4    0.999965       1.665e+04
+F99 -> Yerkes19 -> NMT2Asym -> Yerkes19 -> F99     4    0.999963       1.592e+04
+F99 -> Yerkes19 -> fsLR -> Yerkes19 -> F99         4    0.999953       1.592e+04
+F99 -> Yerkes19 -> CIVETNMT -> Yerkes19 -> F99     4    0.999465       1.913e+04
+--------------------------------------------------------------------------------
+Total cycles: 7
+Mean Pearson r: 0.999897
