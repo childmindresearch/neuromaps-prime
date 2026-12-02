@@ -522,13 +522,13 @@ class NeuromapsGraph(nx.MultiDiGraph):
         target_space: str,
         hemisphere: Literal["left", "right"],
         output_file_path: str,
-        metric_resampling_method: Literal[
-            "ADAP_BARY_AREA", "BARYCENTRIC"
-        ] = "ADAP_BARY_AREA",
         source_density: str | None = None,
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
+        metric_resampling_method: Literal[
+            "ADAP_BARY_AREA", "BARYCENTRIC"
+        ] = "ADAP_BARY_AREA",
         add_edge: bool = True,
         metadata_path: Path | None = None,
         provider: str | None = None,
@@ -542,14 +542,14 @@ class NeuromapsGraph(nx.MultiDiGraph):
             target_space: Target brain template space.
             hemisphere: ``'left'`` or ``'right'``.
             output_file_path: Path for the resampled output file.
-            metric_resampling_method: Method used for metric resampling.
-                Defaults to ``'ADAP_BARY_AREA'``.
             source_density: Source mesh density. Estimated from input_file
                 when ``None``.
             target_density: Target mesh density. Highest available used when
                 ``None``.
             area_resource: Surface type for area correction
                 (default ``'midthickness'``).
+            metric_resampling_method: Method used for metric resampling.
+                Defaults to ``'ADAP_BARY_AREA'``.
             add_edge: Whether to register composed transforms.
             metadata_path: Optional path to write metadata to. Format is
                 inferred from the file extension (``.md`` or ``.json``).
@@ -597,6 +597,9 @@ class NeuromapsGraph(nx.MultiDiGraph):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
+        metric_resampling_method: Literal[
+            "ADAP_BARY_AREA", "BARYCENTRIC"
+        ] = "ADAP_BARY_AREA",
         add_edge: bool = True,
         metadata_path: Path | None = None,
         provider: str | None = None,
@@ -617,6 +620,8 @@ class NeuromapsGraph(nx.MultiDiGraph):
                 when ``None``.
             area_resource: Surface type for area correction
                 (default ``'midthickness'``).
+            metric_resampling_method: Method used for metric resampling.
+                Defaults to ``'ADAP_BARY_AREA'``.
             add_edge: Whether to register composed transforms.
             metadata_path: Optional path to write metadata to. Format is
                 inferred from the file extension (``.md`` or ``.json``).
@@ -639,6 +644,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
             source_density=source_density,
             target_density=target_density,
             area_resource=area_resource,
+            metric_resampling_method=metric_resampling_method,
             add_edge=add_edge,
             provider=provider,
         )
