@@ -12,11 +12,8 @@ BigBrain:
   surfaces:
     164k:
       white:
-        left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad523aafc55cf932ea64939
-        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad523aba76f381d2e49f024
-      pial:
-        left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2cb5542c6a64a22adf344
-        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2cb55f6066b60a124bc74
+        left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107eb057c04a7172e48ac0
+        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107eb972699ccf0a8631e9
       annotation:
         CT:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6acfeb4594307d1db8240515
