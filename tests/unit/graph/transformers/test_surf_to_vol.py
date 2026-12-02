@@ -113,6 +113,42 @@ class TestTransformSurfaceToVolume:
         ].endswith(expected_ext)
         mock_wb.assert_called_once()
 
+    def test_metric_resampling_method_forwarded(
+        self,
+        mock_ops: NeuromapsGraph,
+        basic_params: BasicParams,
+        tmp_path: Path,
+    ) -> None:
+        """Test that the requested metric resampling method is forwarded."""
+        out_surface = tmp_path / "out.shape.gii"
+        mock_ops.surface_ops.transform_surface.return_value = TransformResult(
+            output_path=out_surface
+        )
+        mock_ops.surface_ops.cache.get_surface_atlas.side_effect = (
+            self.make_atlas_side_effect(tmp_path)
+        )
+
+        produced = tmp_path / "runner_output" / "out.nii.gz"
+        produced.parent.mkdir(parents=True, exist_ok=True)
+        produced.touch()
+
+        with patch(
+            "neuromaps_prime.graph.transforms.surface.workbench.metric_to_volume_mapping",
+            return_value=MagicMock(volume_out=produced),
+        ):
+            mock_ops.surface_ops.transform_surface_to_volume(
+                transformer_type="metric",
+                metric_resampling_method="BARYCENTRIC",
+                **basic_params._asdict(),
+            )
+
+        assert (
+            mock_ops.surface_ops.transform_surface.call_args.kwargs[
+                "metric_resampling_method"
+            ]
+            == "BARYCENTRIC"
+        )
+
     def test_target_density_logic(
         self, mock_ops: NeuromapsGraph, basic_params: BasicParams, tmp_path: Path
     ) -> None:
