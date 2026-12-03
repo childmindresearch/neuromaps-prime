@@ -58,8 +58,9 @@ jobs:
           --log-level=DEBUG \
           --verbose
 
+        # Decreased parallelism to minimize chance of getting rate limited
         uv run pytest tests/regression/ \
-          -n 8 \
+          -n 3 \
           --runner=podman \
           --include-experimental \
           --durations=0 \

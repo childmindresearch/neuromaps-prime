@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from neuromaps_prime import remote
+from neuromaps_prime import fetcher, remote
 from neuromaps_prime.fetcher import download_and_validate, id_storage
 from neuromaps_prime.remote.github import GitHubFileMeta
 from neuromaps_prime.remote.osf import OSFFileMeta
@@ -183,7 +183,7 @@ class TestDownloadAndValidateRetry:
                 download_and_validate(
                     "https://files.osf.io/v1/resources/abcde", tmp_path
                 )
-        assert mock_download.call_count == 5  # == fetcher._MAX_ATTEMPTS
+        assert mock_download.call_count == fetcher._MAX_ATTEMPTS
 
     def test_retries_connection_error_then_succeeds(self, tmp_path: Path) -> None:
         """A dropped connection followed by success returns the stored path."""
@@ -210,7 +210,7 @@ class TestDownloadAndValidateRetry:
                 download_and_validate(
                     "https://files.osf.io/v1/resources/abcde", tmp_path
                 )
-        assert mock_download.call_count == 5  # == fetcher._MAX_ATTEMPTS
+        assert mock_download.call_count == fetcher._MAX_ATTEMPTS
 
     def test_no_retry_on_permanent_request_error(self, tmp_path: Path) -> None:
         """A permanent request error propagates on the first attempt."""
@@ -247,7 +247,7 @@ class TestTransientFallback:
             mock_download.side_effect = _http_error(429)
             result = download_and_validate(uri, tmp_path)
         assert result == stored
-        assert mock_download.call_count == 5
+        assert mock_download.call_count == fetcher._MAX_ATTEMPTS
         assert any("may be stale" in record.getMessage() for record in caplog.records)
 
     def test_no_fallback_on_non_retryable(self, tmp_path: Path) -> None:
@@ -284,7 +284,7 @@ class TestTransientFallback:
             mock_download.side_effect = _http_error(503)
             with pytest.raises(requests.HTTPError):
                 download_and_validate(uri, tmp_path)
-        assert mock_download.call_count == 5
+        assert mock_download.call_count == fetcher._MAX_ATTEMPTS
 
     def test_tail_heuristic_recovers_github_raw_cache(self, tmp_path: Path) -> None:
         """Without a manifest, the URI tail recovers a cached GitHub raw file."""
