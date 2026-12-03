@@ -602,7 +602,8 @@ class NeuromapsGraph(nx.MultiDiGraph):
         Args:
             transformer_type: ``'metric'`` or ``'label'``.
             input_file: GIFTI metric or label in source_space.
-            ref_volume: Reference volume space to transform to.
+            ref_volume: NIfTI defining the output voxel grid, in the same
+                physical coordinate system as the target surface.
             source_space: Source brain template space.
             target_space: Target brain template space.
             hemisphere: ``'left'`` or ``'right'``.
@@ -728,7 +729,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
         provider: str | None = None,
         mapping_method: Literal["auto", "ribbon", "midthickness"] = "auto",
     ) -> TransformResult:
-        """Project a volume to surface then resample to target_space.
+        """Project a volume to a surface and resample if the target space differs.
 
         Args:
             transformer_type: ``'metric'`` or ``'label'``.
@@ -737,10 +738,13 @@ class NeuromapsGraph(nx.MultiDiGraph):
             target_space: Target brain template space.
             hemisphere: ``'left'`` or ``'right'``.
             output_file_path: Path for the final resampled GIFTI output.
-            source_density: Source surface density. Highest available used
-                when ``None``.
-            target_density: Defaults to source density in the same space or
-                the highest available density in a different space.
+            source_density: Density of the surface used for projection. If
+                omitted, use the highest available density unless a same-space
+                target_density is specified.
+            target_density: Density of the output surface. Within one space,
+                either density parameter selects the projection mesh. If both
+                are given, they must match. Across spaces, defaults to the
+                highest available density in the target space.
             area_resource: Surface type for area correction
                 (default ``'midthickness'``).
             add_edge: Whether to register composed transforms.

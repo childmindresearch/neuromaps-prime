@@ -179,10 +179,13 @@ class VolumeTransformOps(BaseModel):
             target_space: Target brain template space name.
             hemisphere: ``'left'`` or ``'right'``.
             output_file_path: Path for the final resampled GIFTI output.
-            source_density: Source surface density. Highest available used
-                when ``None``.
-            target_density: Target surface density. Highest available used
-                when ``None``.
+            source_density: Density of the surface used for projection. If
+                omitted, use the highest available density unless a same-space
+                target_density is specified.
+            target_density: Density of the output surface. Within one space,
+                either density parameter selects the projection mesh. If both
+                are given, they must match. Across spaces, defaults to the
+                highest available density in the target space.
             area_resource: Surface type used for area correction
                 (default ``'midthickness'``).
             mapping_method: Select ribbon mapping or midthickness sampling.
@@ -209,15 +212,18 @@ class VolumeTransformOps(BaseModel):
         self.utils.validate_spaces(source_space, target_space)
         validate_volume_file(input_file)
 
+        project_only = source_space == target_space
+        if project_only and target_density is not None:
+            if source_density not in (None, target_density):
+                raise ValueError(
+                    "source_density and target_density must match "
+                    "for same-space projection."
+                )
+            source_density = target_density
+
         source_density = source_density or self.utils.find_highest_density(
             space=source_space
         )
-
-        project_only = source_space == target_space
-        if project_only and target_density not in (None, source_density):
-            raise ValueError(
-                "Same-space projection requires matching surface densities."
-            )
 
         projected = self._project_volume_to_surface(
             transformer_type=transformer_type,

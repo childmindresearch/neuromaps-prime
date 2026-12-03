@@ -27,8 +27,8 @@ class BasicParams(NamedTuple):
     target_space: str
     hemisphere: Literal["left", "right"]
     output_file_path: str
-    source_density: str
-    target_density: str
+    source_density: str | None
+    target_density: str | None
     transformer_type: Literal["label", "metric"]
 
 
@@ -252,18 +252,32 @@ class TestVolumeToSurfaceTransformer:
         mock_transformer.volume_ops.cache.require_surface_atlas.assert_called_once()
 
     @pytest.mark.parametrize("transformer_type", ["metric", "label"])
+    @pytest.mark.parametrize(
+        ("source_density", "target_density", "expected_density"),
+        [
+            ("10k", None, "10k"),
+            (None, "10k", "10k"),
+            ("10k", "10k", "10k"),
+            (None, None, "32k"),
+        ],
+        ids=["source-only", "target-only", "both-match", "default"],
+    )
     def test_same_space_midthickness_fallback(
         self,
         mock_transformer: NeuromapsGraph,
         basic_params: BasicParams,
         transformer_type: Literal["metric", "label"],
+        source_density: str | None,
+        target_density: str | None,
+        expected_density: str,
         tmp_path: Path,
     ) -> None:
-        """Project directly to the requested output without a surface route."""
+        """Project directly onto the selected mesh without a surface route."""
         params = basic_params._replace(
             transformer_type=transformer_type,
             target_space=basic_params.source_space,
-            target_density=None,
+            source_density=source_density,
+            target_density=target_density,
         )
         ops = mock_transformer.volume_ops
         ops.cache.get_surface_atlas.return_value = None
@@ -277,11 +291,33 @@ class TestVolumeToSurfaceTransformer:
         project = m.metric_project if transformer_type == "metric" else m.label_project
         assert project.call_args.kwargs["ribbon_surfs"] is None
         assert project.call_args.kwargs["out_fpath"] == params.output_file_path
-        assert ops.cache.require_surface_atlas.call_args.kwargs["resource_type"] == (
-            "midthickness"
+        ops.cache.require_surface_atlas.assert_called_once_with(
+            space=params.source_space,
+            density=expected_density,
+            hemisphere=params.hemisphere,
+            resource_type="midthickness",
         )
         ops.surface_ops.transform_surface.assert_not_called()
         assert result == expected_output
+
+    def test_same_space_rejects_conflicting_densities(
+        self, mock_transformer: NeuromapsGraph, basic_params: BasicParams
+    ) -> None:
+        """Reject conflicting mesh densities before starting projection."""
+        params = basic_params._replace(
+            target_space=basic_params.source_space,
+            source_density="32k",
+            target_density="10k",
+        )
+        ops = mock_transformer.volume_ops
+
+        with pytest.raises(
+            ValueError, match="source_density and target_density must match"
+        ):
+            mock_transformer.volume_to_surface_transformer(**params._asdict())
+
+        ops.cache.require_surface_atlas.assert_not_called()
+        ops.surface_ops.transform_surface.assert_not_called()
 
     @pytest.mark.parametrize("missing_surface", ["white", "pial"])
     def test_explicit_ribbon_requires_both_surfaces(
