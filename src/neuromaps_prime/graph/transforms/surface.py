@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 from itertools import pairwise
+from math import isfinite
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -272,12 +273,14 @@ class SurfaceTransformOps(BaseModel):
         *,
         add_edge: bool = True,
         provider: str | None = None,
+        mapping_method: Literal["auto", "ribbon", "nearest_vertex"] = "auto",
+        distance_mm: float | None = None,
     ) -> TransformResult:
         """Resample from source to target on surface and transform to volume.
 
         Two-stage pipeline:
-          1. Surface → surface resampling via :class:`SurfaceTransformOps`.
-          2. Transform surface → volume
+          1. Resample to the target surface when the space differs.
+          2. Map the target surface into the volume grid.
 
         Args:
             transformer_type: ``'metric'`` or ``'label'``.
@@ -289,14 +292,17 @@ class SurfaceTransformOps(BaseModel):
             output_file_path: Path for the resampled output file.
             source_density: Source mesh density. Estimated from input_file
                 when ``None``.
-            target_density: Target mesh density. Highest available used when
-                ``None``.
+            target_density: Defaults to source density in the same space or
+                the highest available density in a different space.
             area_resource: Surface type used for area correction
                 (default ``'midthickness'``).
             add_edge: Whether to cache and register composed multi-hop
                 transforms as new graph edges.
             provider: Optional provider name. Falls back to the first
                 registered provider when ``None``.
+            mapping_method: Select ribbon or nearest-vertex mapping.
+                Auto uses ribbon when both boundary surfaces are registered.
+            distance_mm: Maximum distance in mm for nearest-vertex mapping.
 
         Returns:
             :class:`TransformResult` containing the output path and
@@ -307,6 +313,39 @@ class SurfaceTransformOps(BaseModel):
                 resources are missing.
             FileNotFoundError: If input_file does not exist.
         """
+        if transformer_type not in ("metric", "label"):
+            raise ValueError(f"Invalid transformer_type: {transformer_type!r}")
+        if mapping_method not in ("auto", "ribbon", "nearest_vertex"):
+            raise ValueError(
+                f"Invalid surface-to-volume mapping method: {mapping_method!r}"
+            )
+
+        if source_space == target_space:
+            self.utils.validate_spaces(source_space, target_space)
+            validate_surface_file(input_file)
+            source_density = source_density or estimate_surface_density(input_file)
+            if target_density not in (None, source_density):
+                raise ValueError(
+                    "Same-space mapping requires matching surface densities."
+                )
+            return self._map_target_surface_to_volume(
+                transformer_type,
+                TransformResult(
+                    output_path=input_file,
+                    metadata=TransformMetadata(
+                        transforms=[],
+                        spaces=self.utils.collect_space_metadata([source_space]),
+                    ),
+                ),
+                ref_volume,
+                target_space,
+                source_density,
+                hemisphere,
+                output_file_path,
+                mapping_method,
+                distance_mm,
+            )
+
         out_surface_fname = (
             "out.label.gii" if transformer_type == "label" else "out.shape.gii"
         )
@@ -329,6 +368,31 @@ class SurfaceTransformOps(BaseModel):
         target_density = target_density or self.utils.find_highest_density(
             space=target_space
         )
+        return self._map_target_surface_to_volume(
+            transformer_type,
+            surface_result,
+            ref_volume,
+            target_space,
+            target_density,
+            hemisphere,
+            output_file_path,
+            mapping_method,
+            distance_mm,
+        )
+
+    def _map_target_surface_to_volume(
+        self,
+        transformer_type: Literal["metric", "label"],
+        surface_result: TransformResult,
+        ref_volume: Path,
+        target_space: str,
+        target_density: str,
+        hemisphere: Literal["left", "right"],
+        output_file_path: str,
+        mapping_method: Literal["auto", "ribbon", "nearest_vertex"],
+        distance_mm: float | None,
+    ) -> TransformResult:
+        """Map data already on the target grid to the reference volume."""
         target_surface = self.cache.get_surface_atlas(
             space=target_space,
             density=target_density,
@@ -338,40 +402,44 @@ class SurfaceTransformOps(BaseModel):
         if target_surface is None:
             raise FileNotFoundError("Unable to find target surface.")
 
-        ribbon = {
-            surf_type: self.cache.require_surface_atlas(
-                space=target_space,
-                density=target_density,
-                hemisphere=hemisphere,
-                resource_type=surf_type,
-            ).fetch()
-            for surf_type in ("white", "pial")
-        }
+        ribbon, nearest_distance = self._volume_mapping_options(
+            target_space, target_density, hemisphere, mapping_method, distance_mm
+        )
 
         final_volume = Path(output_file_path)
 
         match transformer_type:
             case "label":
-                ribbon_surfs = workbench.label_to_volume_mapping_ribbon_constrained(
-                    inner_surf=ribbon["white"], outer_surf=ribbon["pial"]
+                label_ribbon = (
+                    workbench.label_to_volume_mapping_ribbon_constrained(
+                        inner_surf=ribbon[0], outer_surf=ribbon[1]
+                    )
+                    if ribbon is not None
+                    else None
                 )
                 output_path = workbench.label_to_volume_mapping(
                     label=surface_result.path,
                     surface=target_surface.fetch(),
                     volume_space=ref_volume,
                     volume_out=final_volume.name,
-                    ribbon_constrained=ribbon_surfs,
+                    ribbon_constrained=label_ribbon,
+                    distance=nearest_distance,
                 ).volume_out
             case "metric":
-                ribbon_surfs = workbench.metric_to_volume_mapping_ribbon_constrained(
-                    inner_surf=ribbon["white"], outer_surf=ribbon["pial"]
+                metric_ribbon = (
+                    workbench.metric_to_volume_mapping_ribbon_constrained(
+                        inner_surf=ribbon[0], outer_surf=ribbon[1]
+                    )
+                    if ribbon is not None
+                    else None
                 )
                 output_path = workbench.metric_to_volume_mapping(
                     metric=surface_result.path,
                     surface=target_surface.fetch(),
                     volume_space=ref_volume,
                     volume_out=final_volume.name,
-                    ribbon_constrained=ribbon_surfs,
+                    ribbon_constrained=metric_ribbon,
+                    distance=nearest_distance,
                 ).volume_out
 
         if final_volume.is_absolute():
@@ -381,6 +449,42 @@ class SurfaceTransformOps(BaseModel):
         return TransformResult(
             output_path=output_path, metadata=surface_result.metadata
         )
+
+    def _volume_mapping_options(
+        self,
+        target_space: str,
+        target_density: str,
+        hemisphere: Literal["left", "right"],
+        mapping_method: Literal["auto", "ribbon", "nearest_vertex"],
+        distance_mm: float | None,
+    ) -> tuple[tuple[Path, Path] | None, float | None]:
+        """Resolve the ribbon boundaries or the nearest-vertex distance."""
+        ribbon = None
+        if mapping_method != "nearest_vertex":
+            white = self.cache.get_surface_atlas(
+                target_space, target_density, hemisphere, "white"
+            )
+            pial = self.cache.get_surface_atlas(
+                target_space, target_density, hemisphere, "pial"
+            )
+            if white is not None and pial is not None:
+                ribbon = white.fetch(), pial.fetch()
+            elif mapping_method == "ribbon":
+                raise ValueError(
+                    f"Ribbon mapping requires white and pial surfaces for "
+                    f"{target_space!r} ({target_density}, {hemisphere})."
+                )
+
+        nearest_distance = distance_mm if ribbon is None else None
+        if ribbon is None and (
+            nearest_distance is None
+            or not isfinite(nearest_distance)
+            or nearest_distance <= 0
+        ):
+            raise ValueError(
+                "Nearest-vertex mapping requires a finite, positive distance_mm."
+            )
+        return ribbon, nearest_distance
 
     # ------------------------------------------------------------------ #
     # Sphere transform resolution                                          #
