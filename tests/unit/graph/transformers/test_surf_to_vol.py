@@ -113,7 +113,7 @@ class TestTransformSurfaceToVolume:
         ].endswith(expected_ext)
         mock_wb.assert_called_once()
 
-    def test_metric_resampling_method_forwarded(
+    def test_resampling_method_forwarded(
         self, mock_ops: NeuromapsGraph, basic_params: BasicParams, tmp_path: Path
     ) -> None:
         """Test that the requested metric resampling method is forwarded."""
@@ -135,13 +135,13 @@ class TestTransformSurfaceToVolume:
         ):
             mock_ops.surface_ops.transform_surface_to_volume(
                 transformer_type="metric",
-                metric_resampling_method="BARYCENTRIC",
+                resampling_method="BARYCENTRIC",
                 **basic_params._asdict(),
             )
 
         assert (
             mock_ops.surface_ops.transform_surface.call_args.kwargs[
-                "metric_resampling_method"
+                "resampling_method"
             ]
             == "BARYCENTRIC"
         )

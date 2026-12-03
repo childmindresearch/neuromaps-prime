@@ -526,7 +526,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
-        metric_resampling_method: Literal[
+        resampling_method: Literal[
             "ADAP_BARY_AREA", "BARYCENTRIC"
         ] = "ADAP_BARY_AREA",
         add_edge: bool = True,
@@ -548,7 +548,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
                 ``None``.
             area_resource: Surface type for area correction
                 (default ``'midthickness'``).
-            metric_resampling_method: Method used for metric resampling.
+            resampling_method: Method used for metric resampling.
                 Defaults to ``'ADAP_BARY_AREA'``.
             add_edge: Whether to register composed transforms.
             metadata_path: Optional path to write metadata to. Format is
@@ -568,7 +568,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
             target_space=target_space,
             hemisphere=hemisphere,
             output_file_path=output_file_path,
-            metric_resampling_method=metric_resampling_method,
+            resampling_method=resampling_method,
             source_density=source_density,
             target_density=target_density,
             area_resource=area_resource,
@@ -597,7 +597,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
-        metric_resampling_method: Literal[
+        resampling_method: Literal[
             "ADAP_BARY_AREA", "BARYCENTRIC"
         ] = "ADAP_BARY_AREA",
         add_edge: bool = True,
@@ -620,7 +620,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
                 when ``None``.
             area_resource: Surface type for area correction
                 (default ``'midthickness'``).
-            metric_resampling_method: Method used for metric resampling.
+            resampling_method: Method used for metric resampling.
                 Defaults to ``'ADAP_BARY_AREA'``.
             add_edge: Whether to register composed transforms.
             metadata_path: Optional path to write metadata to. Format is
@@ -644,7 +644,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
             source_density=source_density,
             target_density=target_density,
             area_resource=area_resource,
-            metric_resampling_method=metric_resampling_method,
+            resampling_method=resampling_method,
             add_edge=add_edge,
             provider=provider,
         )
