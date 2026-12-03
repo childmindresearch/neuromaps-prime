@@ -2,6 +2,7 @@
 
 import json
 import logging
+import random
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -31,8 +32,8 @@ _RETRYABLE_EXC = (
     requests.Timeout,
     requests.exceptions.ChunkedEncodingError,
 )
-_MAX_ATTEMPTS = 5
-_MAX_DELAY_S = 15.0
+_MAX_ATTEMPTS = 10
+_MAX_DELAY_S = 90
 
 # Download index stored inside the cache dir (normalized URI -> filename).
 _MANIFEST_NAME = ".neuromaps_manifest.json"
@@ -46,7 +47,9 @@ def _backoff(response: requests.Response | None, attempt: int) -> float:
     """Seconds to wait before the next attempt.
 
     Honors a sane ``Retry-After`` header when present, falling back to capped
-    exponential backoff otherwise.
+    exponential backoff with jitter otherwise. Jitter spreads each wait over
+    the upper half of the backoff window so parallel jobs do not retry in
+    lockstep.
     """
     if response is not None:
         raw = response.headers.get("Retry-After")
@@ -55,7 +58,8 @@ def _backoff(response: requests.Response | None, attempt: int) -> float:
                 return min(max(float(raw), 0.0), _MAX_DELAY_S)
             except ValueError:
                 pass  # non-numeric (e.g. an HTTP-date); use backoff instead
-    return min(2.0 * 2**attempt, _MAX_DELAY_S)
+    delay = min(2.0 * 2**attempt, _MAX_DELAY_S)
+    return random.uniform(delay / 2, delay)  # noqa: S311
 
 
 def _is_retryable(exc: BaseException) -> bool:
