@@ -1,0 +1,4 @@
+path,n_hops,pearson_r,max_abs_diff
+NCBR -> fsaverage -> NCBR,2,0.9987467386923522,0.013079589232802391
+NCBR -> fsaverage -> CIVET -> fsaverage -> NCBR,4,0.9987455631973916,0.013382440549321473
+NCBR -> fsaverage -> fsLR -> fsaverage -> NCBR,4,0.9987453493439079,0.013155842199921608

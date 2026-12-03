@@ -1,0 +1,13 @@
+Cycle test results — origin: CIVET, hemisphere: right
+----------------------------------------------------------------------------------
+Transformation path                               Hops   Pearson r     Max |delta|
+----------------------------------------------------------------------------------
+CIVET -> fsaverage -> fsLR -> fsaverage -> CIVET     4    0.999998       3.467e+03
+CIVET -> fsaverage -> CIVET                          2    0.999998       3.796e+03
+CIVET -> fsLR -> fsaverage -> CIVET                  3    0.999997       3.391e+03
+CIVET -> fsaverage -> NCBR -> fsaverage -> CIVET     4    0.998155       2.459e+04
+CIVET -> fsLR -> CIVET                               2    0.617181       2.202e+05
+CIVET -> fsLR -> Yerkes19 -> fsLR -> CIVET           4    0.617120       2.208e+05
+----------------------------------------------------------------------------------
+Total cycles: 6
+Mean Pearson r: 0.872075
