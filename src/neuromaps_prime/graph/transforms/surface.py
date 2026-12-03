@@ -121,7 +121,7 @@ class SurfaceTransformOps(BaseModel):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
-        metric_resampling_method: Literal[
+        resampling_method: Literal[
             "ADAP_BARY_AREA", "BARYCENTRIC"
         ] = "ADAP_BARY_AREA",
         add_edge: bool = True,
