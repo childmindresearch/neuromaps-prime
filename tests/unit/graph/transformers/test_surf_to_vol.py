@@ -113,8 +113,13 @@ class TestTransformSurfaceToVolume:
         ].endswith(expected_ext)
         mock_wb.assert_called_once()
 
+    @pytest.mark.parametrize("resampling_method", ["ADAP_BARY_AREA", "BARYCENTRIC"])
     def test_resampling_method_forwarded(
-        self, mock_ops: NeuromapsGraph, basic_params: BasicParams, tmp_path: Path
+        self,
+        mock_ops: NeuromapsGraph,
+        basic_params: BasicParams,
+        tmp_path: Path,
+        resampling_method: str,
     ) -> None:
         """Test that the requested metric resampling method is forwarded."""
         out_surface = tmp_path / "out.shape.gii"
@@ -135,13 +140,13 @@ class TestTransformSurfaceToVolume:
         ):
             mock_ops.surface_ops.transform_surface_to_volume(
                 transformer_type="metric",
-                resampling_method="BARYCENTRIC",
+                resampling_method=resampling_method,
                 **basic_params._asdict(),
             )
 
         assert (
             mock_ops.surface_ops.transform_surface.call_args.kwargs["resampling_method"]
-            == "BARYCENTRIC"
+            == resampling_method
         )
 
     def test_target_density_logic(
