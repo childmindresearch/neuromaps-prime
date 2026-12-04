@@ -94,10 +94,14 @@ class TestSurfaceToSurfaceTransformer:
         )
         assert result == mock_output
 
+    @pytest.mark.parametrize("resampling_method", ["ADAP_BARY_AREA", "BARYCENTRIC"])
     def test_resampling_method_forwarded(
-        self, mock_transformer: NeuromapsGraph, basic_params: BasicParams
+        self,
+        mock_transformer: NeuromapsGraph,
+        basic_params: BasicParams,
+        resampling_method: str,
     ) -> None:
-        """Test that the requested metric resampling method is forwarded."""
+        """Test that the requested resampling method is forwarded."""
         with patch(
             "neuromaps_prime.transforms.utils.estimate_surface_density",
             return_value="32k",
@@ -105,14 +109,33 @@ class TestSurfaceToSurfaceTransformer:
             mock_transformer.surface_to_surface_transformer(
                 transformer_type="metric",
                 **basic_params._asdict(),
-                resampling_method="BARYCENTRIC",
+                resampling_method=resampling_method,
             )
 
         assert (
             mock_transformer.surface_ops.transform_surface.call_args.kwargs[
                 "resampling_method"
             ]
-            == "BARYCENTRIC"
+            == resampling_method
+        )
+
+    def test_default_resampling_method(
+        self, mock_transformer: NeuromapsGraph, basic_params: BasicParams
+    ) -> None:
+        """Test that the default resampling method is forwarded."""
+        with patch(
+            "neuromaps_prime.transforms.utils.estimate_surface_density",
+            return_value="32k",
+        ):
+            mock_transformer.surface_to_surface_transformer(
+                transformer_type="metric", **basic_params._asdict()
+            )
+
+        assert (
+            mock_transformer.surface_ops.transform_surface.call_args.kwargs[
+                "resampling_method"
+            ]
+            == "ADAP_BARY_AREA"
         )
 
     def test_invalid_transformer_type(
