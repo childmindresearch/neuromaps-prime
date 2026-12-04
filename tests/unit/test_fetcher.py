@@ -14,6 +14,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
+from filelock import FileLock
 
 from neuromaps_prime import fetcher, remote
 from neuromaps_prime.fetcher import download_and_validate, id_storage
@@ -179,16 +180,26 @@ class TestDownloadLock:
         """Test a waiter returns the other process's file without downloading."""
         uri = "https://files.osf.io/v1/resources/abcde"
         stored = tmp_path / "file.surf.gii"
+        acquiring = threading.Event()
+        real_acquire = FileLock.acquire
+
+        def spy_acquire(lock: FileLock, *args: object, **kwargs: object) -> object:
+            acquiring.set()
+            return real_acquire(lock, *args, **kwargs)
+
         with (
             patch.object(remote.OSFStorage, "download") as mock_download,
             ThreadPoolExecutor(max_workers=1) as pool,
+            fetcher._uri_lock(tmp_path, uri),
         ):
-            with fetcher._uri_lock(tmp_path, uri):
+            # The worker reads the manifest before it first tries the lock, so
+            # once it signals it is acquiring, its "before" snapshot is fixed.
+            with patch.object(FileLock, "acquire", spy_acquire):
                 future = pool.submit(download_and_validate, uri, tmp_path)
-                time.sleep(0.1)  # waiter is now blocked on the lock
-                stored.write_bytes(b"data")
-                _write_manifest(tmp_path, {fetcher._normalize_uri(uri): stored.name})
-            result = future.result(timeout=10)
+                assert acquiring.wait(timeout=10)
+            stored.write_bytes(b"data")
+            _write_manifest(tmp_path, {fetcher._normalize_uri(uri): stored.name})
+        result = future.result(timeout=10)
         assert result == stored
         mock_download.assert_not_called()
 
