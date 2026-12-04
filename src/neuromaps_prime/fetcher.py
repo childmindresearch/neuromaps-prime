@@ -331,6 +331,44 @@ def _cached_copy(dest_dir: Path, uri: str) -> Path | None:
     return _cache_file(dest_dir, name) if name else None
 
 
+def _fetch(uri: str, dest: Path, name: str) -> Path:
+    """Download ``uri`` into ``dest``, record it, and return its path.
+
+    Transient failures are retried; if retries are exhausted and a cached copy
+    exists, it is returned with a warning instead of raising.
+
+    Args:
+        uri: Remote URI to fetch.
+        dest: Directory to download into.
+        name: Storage backend name (a key of ``_STORAGES``), used in logs.
+
+    Returns:
+        Path to the downloaded (or cached) file.
+
+    Raises:
+        Exception: Non-retryable errors, or a transient one with no cached copy.
+    """
+    storage = _STORAGES[name]
+    try:
+        path = _with_retries(lambda: storage.download(uri, dest))  # type: ignore[attr-defined]
+    except Exception as exc:
+        if not _is_retryable(exc):
+            raise
+        cached = _cached_copy(dest, uri)
+        if cached is None:
+            raise
+        _logger.warning(
+            "Remote fetch of %s resource failed (%s); serving cached copy"
+            " at %s; it may be stale.",
+            name,
+            type(exc).__name__,
+            cached,
+        )
+        return cached
+    _record_download(dest, uri, path.name)
+    return path
+
+
 def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
     """Download and validate the file.
 
@@ -365,7 +403,6 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
     if name is None:
         clean_uri = str(urlparse(uri)._replace(query=""))
         raise ValueError(f"Could not identify storage from uri: {clean_uri}")
-    storage = _STORAGES[name]
     dest = Path(dest_dir)
     key = _normalize_uri(uri)
     prior = _read_manifest(dest).get(key)
@@ -377,21 +414,4 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
         current = _read_manifest(dest).get(key)
         if current and current != prior and (reused := _cache_file(dest, current)):
             return reused
-        try:
-            path = _with_retries(lambda: storage.download(uri, dest))  # type: ignore[attr-defined]
-        except Exception as exc:
-            if not _is_retryable(exc):
-                raise
-            cached = _cached_copy(dest, uri)
-            if cached is not None:
-                _logger.warning(
-                    "Remote fetch of %s resource failed (%s); serving cached copy"
-                    " at %s; it may be stale.",
-                    name,
-                    type(exc).__name__,
-                    cached,
-                )
-                return cached
-            raise
-        _record_download(dest, uri, path.name)
-        return path
+        return _fetch(uri, dest, name)
