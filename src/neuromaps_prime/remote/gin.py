@@ -1,6 +1,7 @@
 """Model for fetching from GIN (gin.g-node.org) repositories."""
 
 import re
+import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -62,7 +63,7 @@ class GINStorage(BaseModel):
         target = dest_dir / meta.name
         if target.exists():
             return target
-        tmp = target.with_name(f"{target.name}.part")
+        tmp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
         try:
             self._download_to(url, tmp)
             tmp.replace(target)

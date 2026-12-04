@@ -3,6 +3,7 @@
 import hashlib
 import logging
 import re
+import uuid
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit, urlunsplit
 
@@ -96,7 +97,7 @@ class GitHubStorage(BaseModel):
         into place with :meth:`Path.replace` once the blob SHA verifies, so a
         failed download never leaves a partial ``target`` behind.
         """
-        part = target.with_name(target.name + ".part")
+        part = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
         r = requests.get(url, stream=True, headers=self._auth_header(token), timeout=90)
         try:
             r.raise_for_status()

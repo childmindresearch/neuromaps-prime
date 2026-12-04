@@ -4,6 +4,7 @@ import json
 import logging
 import random
 import time
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 from typing import TypeVar
@@ -200,9 +201,12 @@ def _record_download(dest_dir: Path, uri: str, filename: str) -> None:
         entries = _read_manifest(dest_dir)
         entries[_normalize_uri(uri)] = filename
         path = dest_dir / _MANIFEST_NAME
-        tmp = path.with_name(path.name + ".part")
-        tmp.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
-        tmp.replace(path)
+        tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.part")
+        try:
+            tmp.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
     except Exception as exc:  # best-effort: never fail a good download
         _logger.warning("Could not update download manifest: %s", exc)
 

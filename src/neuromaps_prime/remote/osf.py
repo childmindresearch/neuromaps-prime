@@ -2,6 +2,7 @@
 
 import hashlib
 import logging
+import uuid
 from abc import ABC
 from pathlib import Path
 
@@ -69,7 +70,7 @@ class OSFStorage(BaseModel, ABC):
         into place with :meth:`Path.replace` once the MD5 verifies, so a
         failed download never leaves a partial ``target`` behind.
         """
-        part = target.with_name(target.name + ".part")
+        part = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
         r = requests.get(url, stream=True, timeout=90)
         try:
             r.raise_for_status()
