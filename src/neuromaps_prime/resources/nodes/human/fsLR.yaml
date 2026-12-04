@@ -9,7 +9,7 @@ fsLR:
     # 4k surfaces all use neuromaps OSF (https://osf.io/4mw3a)
       sphere:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa1cf78cabf8c81c4a54
-        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa1eef1ed96e4a384bf2
+        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa16e951ef2b3ea762cc
       midthickness:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa1fa9ff3bdf84a7624d
         right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa1e7f7b4eef4ca13328
@@ -99,7 +99,7 @@ fsLR:
     # 8k surfaces all use neuromaps OSF (https://osf.io/4mw3a)
       sphere:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa3b4a3d4a661aa761f2
-        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa34ef1ed96e4a384bf9
+        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa39ef1ed96e4a384bfb
       midthickness:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa3646fff21527a132c3
         right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa3bef1ed96e4a384bfe
@@ -222,8 +222,8 @@ fsLR:
     164k:
       # 164k surfaces all use neuromaps OSF (https://osf.io/4mw3a)
       sphere:
-        left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa748f16d3ade3a132ea
-        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa75aeca6ab0b4384b09
+        left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa75e951ef2b3ea762ff
+        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa76e951ef2b3ea76301
       midthickness:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa747adda46eb1a762e4
         right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa75fc066bf6fb384b36
