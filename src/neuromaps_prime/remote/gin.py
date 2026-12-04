@@ -1,12 +1,13 @@
 """Model for fetching from GIN (gin.g-node.org) repositories."""
 
 import re
-import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import requests
 from pydantic import BaseModel
+
+from ._download import download_to_file
 
 
 class GINFileMeta(BaseModel):
@@ -63,18 +64,5 @@ class GINStorage(BaseModel):
         target = dest_dir / meta.name
         if target.exists():
             return target
-        tmp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
-        try:
-            self._download_to(url, tmp)
-            tmp.replace(target)
-        finally:
-            tmp.unlink(missing_ok=True)
+        download_to_file(url, target, chunk_size=self.chunk_size)
         return target
-
-    def _download_to(self, url: str, target: Path) -> None:
-        """Stream the raw file from *url* to *target* in chunks."""
-        r = requests.get(url, stream=True, timeout=90)
-        r.raise_for_status()
-        with target.open("wb") as f:
-            for chunk in r.iter_content(self.chunk_size):
-                f.write(chunk)

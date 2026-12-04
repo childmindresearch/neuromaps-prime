@@ -3,12 +3,13 @@
 import hashlib
 import logging
 import re
-import uuid
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit, urlunsplit
 
 import requests
 from pydantic import BaseModel, SecretStr
+
+from ._download import download_to_file
 
 _logger = logging.getLogger(__name__)
 
@@ -85,49 +86,32 @@ class GitHubStorage(BaseModel):
             if self._verify(target, meta):
                 return target
             _logger.warning("%s already exists and is being overwritten.", target)
-        self._download_to(meta.download_url, target, meta, token)
+        download_to_file(
+            meta.download_url,
+            target,
+            chunk_size=self.chunk_size,
+            headers=self._auth_header(token),
+            verify=lambda part: self._check(part, meta),
+        )
         return target
 
-    def _download_to(
-        self, url: str, target: Path, meta: GitHubFileMeta, token: SecretStr | None
-    ) -> None:
-        """Stream the file to a temp file and move it to ``target`` if valid.
-
-        The download lands in a sibling ``.part`` file and is only renamed
-        into place with :meth:`Path.replace` once the blob SHA verifies, so a
-        failed download never leaves a partial ``target`` behind.
-        """
-        part = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
-        r = requests.get(url, stream=True, headers=self._auth_header(token), timeout=90)
-        try:
-            r.raise_for_status()
-
-            content = bytearray()
-            with part.open("wb") as f:
-                for chunk in r.iter_content(self.chunk_size):
-                    f.write(chunk)
-                    content.extend(chunk)
-
-            header = f"blob {len(content)}\0".encode()
-            actual = hashlib.sha1(
-                header + bytes(content), usedforsecurity=False
-            ).hexdigest()
-            if actual != meta.sha:
-                raise ValueError(f"Checksum mismatch: {actual} != {meta.sha}")
-
-            part.replace(target)
-        except BaseException:
-            part.unlink(missing_ok=True)
-            raise
-        finally:
-            r.close()
-
     @staticmethod
-    def _verify(path: Path, meta: GitHubFileMeta) -> bool:
+    def _blob_sha(path: Path) -> str:
+        """Return the git blob SHA-1 of the file at ``path``."""
+        digest = hashlib.sha1(
+            f"blob {path.stat().st_size}\0".encode(), usedforsecurity=False
+        )
+        with path.open("rb") as f:
+            hashlib.file_digest(f, lambda: digest)
+        return digest.hexdigest()
+
+    @classmethod
+    def _check(cls, path: Path, meta: GitHubFileMeta) -> None:
+        """Raise ``ValueError`` if ``path`` does not match the blob SHA."""
+        if (actual := cls._blob_sha(path)) != meta.sha:
+            raise ValueError(f"Checksum mismatch: {actual} != {meta.sha}")
+
+    @classmethod
+    def _verify(cls, path: Path, meta: GitHubFileMeta) -> bool:
         """Check that ``path`` matches the storage-side size and blob SHA."""
-        if path.stat().st_size != meta.size:
-            return False
-        content = path.read_bytes()
-        header = f"blob {len(content)}\0".encode()
-        actual = hashlib.sha1(header + content, usedforsecurity=False).hexdigest()
-        return actual == meta.sha
+        return path.stat().st_size == meta.size and cls._blob_sha(path) == meta.sha
