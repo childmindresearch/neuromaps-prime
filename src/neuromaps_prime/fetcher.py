@@ -4,7 +4,6 @@ import hashlib
 import json
 import logging
 import random
-import re
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -44,9 +43,11 @@ _MAX_DELAY_S = 90
 _MANIFEST_NAME = ".neuromaps_manifest.json"
 # Lock serializing the manifest's read-modify-write (downloads use per-URI locks).
 _MANIFEST_LOCK_NAME = ".neuromaps_manifest.lock"
-# Temp files (``<name>.<32 hex>.part``) from killed downloads; swept once stale.
-_PART_RE = re.compile(r".+\.[0-9a-f]{32}\.part")
+# ``*.part`` temp files from killed downloads are swept once untouched this long
+# (a live download keeps rewriting its file). Each cache dir is swept once per
+# process.
 _STALE_PART_S = 24 * 3600
+_SWEPT_DIRS: set[Path] = set()
 
 T = TypeVar("T")
 
@@ -210,21 +211,32 @@ def _best_effort_lock(lock: FileLock) -> Iterator[None]:
 
 
 def _sweep_orphaned_parts(dest_dir: Path) -> None:
-    """Delete temp files left in ``dest_dir`` by killed downloads.
+    """Delete stale ``*.part`` temp files left in ``dest_dir`` by killed downloads.
 
-    Only files named like this module's temp files and untouched for
-    ``_STALE_PART_S`` seconds are removed. Best-effort: errors are ignored.
+    Runs at most once per directory per process. Only files untouched for
+    ``_STALE_PART_S`` seconds are removed, so live downloads are safe. Includes
+    the fixed-name ``.part`` files of older releases. Best-effort: errors are
+    ignored, and a file that vanishes mid-sweep (renamed into place by another
+    process) is skipped.
 
     Args:
         dest_dir: Cache directory to clean.
     """
+    if dest_dir in _SWEPT_DIRS:
+        return
+    _SWEPT_DIRS.add(dest_dir)
     cutoff = time.time() - _STALE_PART_S
     try:
-        for path in dest_dir.glob("*.part"):
-            if _PART_RE.fullmatch(path.name) and path.stat().st_mtime < cutoff:
-                path.unlink(missing_ok=True)
+        parts = list(dest_dir.glob("*.part"))
     except OSError as exc:
         _logger.debug("Could not sweep stale files in %s: %s.", dest_dir, exc)
+        return
+    for path in parts:
+        try:
+            if path.stat().st_mtime < cutoff:
+                path.unlink(missing_ok=True)
+        except OSError as exc:
+            _logger.debug("Could not remove stale %s: %s.", path, exc)
 
 
 def _read_manifest(dest_dir: Path) -> dict[str, str]:

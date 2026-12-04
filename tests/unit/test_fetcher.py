@@ -314,22 +314,56 @@ class TestDownloadLock:
             download_and_validate("https://files.osf.io/v1/resources/abcde", tmp_path)
 
     def test_sweeps_only_stale_part_files(self, tmp_path: Path) -> None:
-        """Test old temp files go; fresh ones and unrelated files stay."""
+        """Test old ``*.part`` files (incl. legacy names) go; the rest stay."""
         old_age = time.time() - fetcher._STALE_PART_S - 60
         stale = tmp_path / f"file.surf.gii.{'a' * 32}.part"
+        legacy = tmp_path / "legacy.surf.gii.part"
         fresh = tmp_path / f"other.surf.gii.{'b' * 32}.part"
-        unrelated = tmp_path / "user.part"
-        for path in (stale, fresh, unrelated):
+        unrelated = tmp_path / "notes.txt"
+        for path in (stale, legacy, fresh, unrelated):
             path.write_bytes(b"x")
-        os.utime(stale, (old_age, old_age))
-        os.utime(unrelated, (old_age, old_age))
+        for path in (stale, legacy, unrelated):
+            os.utime(path, (old_age, old_age))
+        fetcher._SWEPT_DIRS.discard(tmp_path)
         with patch.object(
             remote.OSFStorage, "download", return_value=tmp_path / "f.surf.gii"
         ):
             download_and_validate("https://files.osf.io/v1/resources/abcde", tmp_path)
         assert not stale.exists()
+        assert not legacy.exists()
         assert fresh.exists()
         assert unrelated.exists()
+
+    def test_sweep_runs_once_per_directory(self, tmp_path: Path) -> None:
+        """Test a later call does not rescan a directory already swept."""
+        fetcher._SWEPT_DIRS.discard(tmp_path)
+        fetcher._sweep_orphaned_parts(tmp_path)
+        late = tmp_path / "late.surf.gii.part"
+        late.write_bytes(b"x")
+        old_age = time.time() - fetcher._STALE_PART_S - 60
+        os.utime(late, (old_age, old_age))
+        fetcher._sweep_orphaned_parts(tmp_path)
+        assert late.exists()
+
+    def test_sweep_survives_file_vanishing(self, tmp_path: Path) -> None:
+        """Test one vanished file does not stop the rest being swept."""
+        old_age = time.time() - fetcher._STALE_PART_S - 60
+        gone = tmp_path / "gone.part"
+        stale = tmp_path / "stale.part"
+        for path in (gone, stale):
+            path.write_bytes(b"x")
+            os.utime(path, (old_age, old_age))
+        real_stat = type(gone).stat
+
+        def flaky_stat(self: Path, *args: object, **kwargs: object) -> object:
+            if self.name == "gone.part":
+                raise FileNotFoundError(self.name)
+            return real_stat(self, *args, **kwargs)
+
+        fetcher._SWEPT_DIRS.discard(tmp_path)
+        with patch.object(type(gone), "stat", flaky_stat):
+            fetcher._sweep_orphaned_parts(tmp_path)
+        assert not stale.exists()
 
 
 class TestDownloadAndValidateRetry:
