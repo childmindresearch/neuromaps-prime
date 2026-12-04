@@ -48,8 +48,8 @@
     BigBrainWarp:
       164k:
         sphere:
-          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4e950133f4f944d49ef64
-          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4e8ffa072d4505d6262c6
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f9dad4fcc581e169feb
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f9d556a3a330f86337f
       references:
       - citation: Paquola, C, et al. 2021. eLife, 10:e70119
         doi: 10.7554/eLife.70119
@@ -72,8 +72,8 @@
     BigBrainWarp:
       164k:
         sphere:
-          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4ec0bf60e48b32249ef78
-          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4f09a70e87c865fa64969
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f853afc9ba6d6e48a1f
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f85556a3a330f863361
       references:
       - citation: Paquola, C, et al. 2021. eLife, 10:e70119
         doi: 10.7554/eLife.70119
