@@ -13,6 +13,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
+from filelock import FileLock
 
 from neuromaps_prime import fetcher, remote
 from neuromaps_prime.fetcher import download_and_validate, id_storage
@@ -173,6 +174,35 @@ class TestDownloadLock:
             for f in futures:
                 f.result()
         assert state["peak"] == 1
+
+    def test_reuses_download_finished_while_waiting(self, tmp_path: Path) -> None:
+        """Test a waiter returns the other process's file without downloading."""
+        uri = "https://files.osf.io/v1/resources/abcde"
+        stored = tmp_path / "file.surf.gii"
+        with (
+            patch.object(remote.OSFStorage, "download") as mock_download,
+            ThreadPoolExecutor(max_workers=1) as pool,
+        ):
+            with FileLock(tmp_path / fetcher._LOCK_NAME):
+                future = pool.submit(download_and_validate, uri, tmp_path)
+                time.sleep(0.1)  # waiter is now blocked on the lock
+                stored.write_bytes(b"data")
+                _write_manifest(tmp_path, {fetcher._normalize_uri(uri): stored.name})
+            result = future.result(timeout=10)
+        assert result == stored
+        mock_download.assert_not_called()
+
+    def test_stale_manifest_entry_still_downloads(self, tmp_path: Path) -> None:
+        """Test an entry that predates the call does not skip the download."""
+        uri = "https://files.osf.io/v1/resources/abcde"
+        stored = tmp_path / "file.surf.gii"
+        stored.write_bytes(b"old")
+        _write_manifest(tmp_path, {fetcher._normalize_uri(uri): stored.name})
+        with patch.object(
+            remote.OSFStorage, "download", return_value=stored
+        ) as mock_download:
+            download_and_validate(uri, tmp_path)
+        mock_download.assert_called_once()
 
     def test_creates_missing_dest_dir(self, tmp_path: Path) -> None:
         """Test the cache dir is created so the lock file can live in it."""

@@ -264,7 +264,12 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
     dest.mkdir(parents=True, exist_ok=True)
     # Block (no timeout) while another process downloads into ``dest``; the
     # OS releases the lock if that process dies.
+    prior = _read_manifest(dest).get(_normalize_uri(uri))
     with FileLock(dest / _LOCK_NAME):
+        # Another process fetched this URI while we waited: reuse its result.
+        current = _read_manifest(dest).get(_normalize_uri(uri))
+        if current is not None and current != prior and (dest / current).is_file():
+            return dest / current
         try:
             path = _with_retries(lambda: storage.download(uri, dest))  # type: ignore[attr-defined]
         except Exception as exc:
