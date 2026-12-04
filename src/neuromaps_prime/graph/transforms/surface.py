@@ -121,6 +121,7 @@ class SurfaceTransformOps(BaseModel):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
+        resampling_method: Literal["ADAP_BARY_AREA", "BARYCENTRIC"] = "ADAP_BARY_AREA",
         add_edge: bool = True,
         provider: str | None = None,
     ) -> TransformResult:
@@ -143,6 +144,8 @@ class SurfaceTransformOps(BaseModel):
                 ``None``.
             area_resource: Surface type used for area correction
                 (default ``'midthickness'``).
+            resampling_method: Method used for metric or label resampling.
+                Defaults to ``'ADAP_BARY_AREA'``.
             add_edge: Whether to cache and register composed multi-hop
                 transforms as new graph edges.
             provider: Optional provider name. Falls back to the first
@@ -222,7 +225,7 @@ class SurfaceTransformOps(BaseModel):
                     input_file_path=input_file,
                     current_sphere=sphere_transform.fetch(),
                     new_sphere=new_sphere,
-                    method="ADAP_BARY_AREA",
+                    method=resampling_method,
                     area_surfs={"current-area": current_area, "new-area": new_area},
                     output_file_path=output_file_path,
                 ).label_out
@@ -231,7 +234,7 @@ class SurfaceTransformOps(BaseModel):
                     input_file_path=input_file,
                     current_sphere=sphere_transform.fetch(),
                     new_sphere=new_sphere,
-                    method="ADAP_BARY_AREA",
+                    method=resampling_method,
                     area_surfs={"current-area": current_area, "new-area": new_area},
                     output_file_path=output_file_path,
                 ).metric_out
@@ -270,6 +273,7 @@ class SurfaceTransformOps(BaseModel):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
+        resampling_method: Literal["ADAP_BARY_AREA", "BARYCENTRIC"] = "ADAP_BARY_AREA",
         add_edge: bool = True,
         provider: str | None = None,
     ) -> TransformResult:
@@ -293,6 +297,8 @@ class SurfaceTransformOps(BaseModel):
                 ``None``.
             area_resource: Surface type used for area correction
                 (default ``'midthickness'``).
+            resampling_method: Method used for metric or label resampling.
+                Defaults to ``'ADAP_BARY_AREA'``.
             add_edge: Whether to cache and register composed multi-hop
                 transforms as new graph edges.
             provider: Optional provider name. Falls back to the first
@@ -317,6 +323,7 @@ class SurfaceTransformOps(BaseModel):
             target_space=target_space,
             hemisphere=hemisphere,
             output_file_path=out_surface_fname,
+            resampling_method=resampling_method,
             source_density=source_density,
             target_density=target_density,
             area_resource=area_resource,
