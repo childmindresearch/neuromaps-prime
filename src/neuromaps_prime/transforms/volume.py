@@ -143,8 +143,10 @@ def metric_surface_project(
 def label_surface_project(
     volume: Path,
     surface: Path,
-    ribbon_surfs: workbench.VolumeLabelToSurfaceMappingRibbonConstrainedParamsDict
-    | None,  # type: ignore[valid-type]
+    ribbon_surfs: (
+        workbench.VolumeLabelToSurfaceMappingRibbonConstrainedParamsDict  # type: ignore[valid-type]
+        | None
+    ),
     out_fpath: str,
 ) -> Path:
     """Project a volumetric image to a surface from source space to target space.
