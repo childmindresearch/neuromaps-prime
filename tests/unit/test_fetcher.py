@@ -150,31 +150,48 @@ class TestDownloadAndValidate:
 class TestDownloadLock:
     """Test suite for serialization of concurrent downloads."""
 
-    def test_concurrent_downloads_are_serialized(self, tmp_path: Path) -> None:
-        """Test only one download into a cache dir runs at a time."""
-        state = {"active": 0, "peak": 0}
-        guard = threading.Lock()
-
-        def slow_download(_url: str, dest: Path) -> Path:
-            with guard:
-                state["active"] += 1
-                state["peak"] = max(state["peak"], state["active"])
-            time.sleep(0.05)
-            with guard:
-                state["active"] -= 1
-            return dest / "file.surf.gii"
-
+    def test_concurrent_calls_wait_then_reuse(self, tmp_path: Path) -> None:
+        """Test same-URI callers wait for the holder and reuse its download."""
         uri = "https://files.osf.io/v1/resources/abcde"
+        workers = 4
+        all_acquiring = threading.Event()
+        release_holder = threading.Event()
+        count_lock = threading.Lock()
+        attempts = 0
+        real_acquire = FileLock.acquire
+
+        def spy_acquire(lock: FileLock, *args: object, **kwargs: object) -> object:
+            nonlocal attempts
+            with count_lock:
+                attempts += 1
+                if attempts == workers:
+                    all_acquiring.set()
+            return real_acquire(lock, *args, **kwargs)
+
+        def holder_download(_url: str, dest: Path) -> Path:
+            # Hold the lock until every worker has reached it, so each one has
+            # already snapshotted the (empty) manifest.
+            assert release_holder.wait(timeout=10)
+            path = dest / "file.surf.gii"
+            path.write_bytes(b"data")
+            return path
+
         with (
-            patch.object(remote.OSFStorage, "download", side_effect=slow_download),
-            ThreadPoolExecutor(max_workers=4) as pool,
+            patch.object(FileLock, "acquire", spy_acquire),
+            patch.object(
+                remote.OSFStorage, "download", side_effect=holder_download
+            ) as mock_download,
+            ThreadPoolExecutor(max_workers=workers) as pool,
         ):
             futures = [
-                pool.submit(download_and_validate, uri, tmp_path) for _ in range(4)
+                pool.submit(download_and_validate, uri, tmp_path)
+                for _ in range(workers)
             ]
-            for f in futures:
-                f.result()
-        assert state["peak"] == 1
+            assert all_acquiring.wait(timeout=10)
+            release_holder.set()
+            results = {f.result(timeout=10) for f in futures}
+        assert results == {tmp_path / "file.surf.gii"}
+        mock_download.assert_called_once()
 
     def test_reuses_download_finished_while_waiting(self, tmp_path: Path) -> None:
         """Test a waiter returns the other process's file without downloading."""
