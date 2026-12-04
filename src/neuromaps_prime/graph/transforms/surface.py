@@ -121,9 +121,7 @@ class SurfaceTransformOps(BaseModel):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
-        resampling_method: Literal[
-            "ADAP_BARY_AREA", "BARYCENTRIC"
-        ] = "ADAP_BARY_AREA",
+        resampling_method: Literal["ADAP_BARY_AREA", "BARYCENTRIC"] = "ADAP_BARY_AREA",
         add_edge: bool = True,
         provider: str | None = None,
     ) -> TransformResult:
@@ -275,9 +273,7 @@ class SurfaceTransformOps(BaseModel):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
-        resampling_method: Literal[
-            "ADAP_BARY_AREA", "BARYCENTRIC"
-        ] = "ADAP_BARY_AREA",
+        resampling_method: Literal["ADAP_BARY_AREA", "BARYCENTRIC"] = "ADAP_BARY_AREA",
         add_edge: bool = True,
         provider: str | None = None,
     ) -> TransformResult:
