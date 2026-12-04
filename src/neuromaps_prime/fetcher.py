@@ -1,5 +1,6 @@
 """Helpers for grabbing from remote repositories."""
 
+import hashlib
 import json
 import logging
 import random
@@ -39,8 +40,9 @@ _MAX_DELAY_S = 90
 
 # Download index stored inside the cache dir (normalized URI -> filename).
 _MANIFEST_NAME = ".neuromaps_manifest.json"
-# Cross-process lock serializing downloads into one cache dir.
-_LOCK_NAME = ".neuromaps.lock"
+# Cross-process locks in the cache dir: one per URI (serializes its download)
+# and one for the shared manifest (serializes its read-modify-write).
+_MANIFEST_LOCK_NAME = ".neuromaps_manifest.lock"
 
 T = TypeVar("T")
 
@@ -159,6 +161,22 @@ def _normalize_uri(uri: str) -> str:
     return urlunsplit(parts._replace(query="", fragment=""))
 
 
+def _uri_lock(dest_dir: Path, uri: str) -> FileLock:
+    """Return the lock guarding downloads of ``uri`` into ``dest_dir``.
+
+    Locking per URI lets downloads of different files proceed in parallel.
+
+    Args:
+        dest_dir: Cache directory holding the lock file.
+        uri: Remote URI being fetched.
+
+    Returns:
+        An unacquired ``FileLock`` unique to the normalized ``uri``.
+    """
+    digest = hashlib.sha256(_normalize_uri(uri).encode()).hexdigest()[:16]
+    return FileLock(dest_dir / f".neuromaps.{digest}.lock")
+
+
 def _read_manifest(dest_dir: Path) -> dict[str, str]:
     """Read the download manifest from ``dest_dir``.
 
@@ -198,15 +216,18 @@ def _record_download(dest_dir: Path, uri: str, filename: str) -> None:
         filename: Storage-side name of the downloaded file.
     """
     try:
-        entries = _read_manifest(dest_dir)
-        entries[_normalize_uri(uri)] = filename
-        path = dest_dir / _MANIFEST_NAME
-        tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.part")
-        try:
-            tmp.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
-            tmp.replace(path)
-        finally:
-            tmp.unlink(missing_ok=True)
+        # Per-URI locks do not cover the shared manifest, so guard its
+        # read-modify-write to avoid losing concurrent updates.
+        with FileLock(dest_dir / _MANIFEST_LOCK_NAME):
+            entries = _read_manifest(dest_dir)
+            entries[_normalize_uri(uri)] = filename
+            path = dest_dir / _MANIFEST_NAME
+            tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.part")
+            try:
+                tmp.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+                tmp.replace(path)
+            finally:
+                tmp.unlink(missing_ok=True)
     except Exception as exc:  # best-effort: never fail a good download
         _logger.warning("Could not update download manifest: %s", exc)
 
@@ -262,10 +283,10 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
     storage = _STORAGES[name]
     dest = Path(dest_dir)
     dest.mkdir(parents=True, exist_ok=True)
-    # Block (no timeout) while another process downloads into ``dest``; the
+    # Block (no timeout) while another process downloads this same URI; the
     # OS releases the lock if that process dies.
     prior = _read_manifest(dest).get(_normalize_uri(uri))
-    with FileLock(dest / _LOCK_NAME):
+    with _uri_lock(dest, uri):
         # Another process fetched this URI while we waited: reuse its result.
         current = _read_manifest(dest).get(_normalize_uri(uri))
         if current is not None and current != prior and (dest / current).is_file():

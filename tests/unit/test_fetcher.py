@@ -13,7 +13,6 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
-from filelock import FileLock
 
 from neuromaps_prime import fetcher, remote
 from neuromaps_prime.fetcher import download_and_validate, id_storage
@@ -183,7 +182,7 @@ class TestDownloadLock:
             patch.object(remote.OSFStorage, "download") as mock_download,
             ThreadPoolExecutor(max_workers=1) as pool,
         ):
-            with FileLock(tmp_path / fetcher._LOCK_NAME):
+            with fetcher._uri_lock(tmp_path, uri):
                 future = pool.submit(download_and_validate, uri, tmp_path)
                 time.sleep(0.1)  # waiter is now blocked on the lock
                 stored.write_bytes(b"data")
@@ -203,6 +202,28 @@ class TestDownloadLock:
         ) as mock_download:
             download_and_validate(uri, tmp_path)
         mock_download.assert_called_once()
+
+    def test_different_uris_download_in_parallel(self, tmp_path: Path) -> None:
+        """Test a held lock on one URI does not block another URI."""
+        uri_a = "https://files.osf.io/v1/resources/aaaaa"
+        uri_b = "https://files.osf.io/v1/resources/bbbbb"
+        stored = tmp_path / "file.surf.gii"
+        with (
+            patch.object(remote.OSFStorage, "download", return_value=stored),
+            ThreadPoolExecutor(max_workers=1) as pool,
+            fetcher._uri_lock(tmp_path, uri_a),
+        ):
+            future = pool.submit(download_and_validate, uri_b, tmp_path)
+            assert future.result(timeout=10) == stored
+
+    def test_concurrent_manifest_updates_are_kept(self, tmp_path: Path) -> None:
+        """Test parallel downloads of different URIs all land in the manifest."""
+        uris = [f"https://files.osf.io/v1/resources/f{i}" for i in range(8)]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(lambda u: fetcher._record_download(tmp_path, u, "x"), uris))
+        assert set(fetcher._read_manifest(tmp_path)) == {
+            fetcher._normalize_uri(u) for u in uris
+        }
 
     def test_creates_missing_dest_dir(self, tmp_path: Path) -> None:
         """Test the cache dir is created so the lock file can live in it."""
