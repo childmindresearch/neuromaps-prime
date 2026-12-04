@@ -526,9 +526,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
-        resampling_method: Literal[
-            "ADAP_BARY_AREA", "BARYCENTRIC"
-        ] = "ADAP_BARY_AREA",
+        resampling_method: Literal["ADAP_BARY_AREA", "BARYCENTRIC"] = "ADAP_BARY_AREA",
         add_edge: bool = True,
         metadata_path: Path | None = None,
         provider: str | None = None,
@@ -597,9 +595,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
         target_density: str | None = None,
         area_resource: str = "midthickness",
         *,
-        resampling_method: Literal[
-            "ADAP_BARY_AREA", "BARYCENTRIC"
-        ] = "ADAP_BARY_AREA",
+        resampling_method: Literal["ADAP_BARY_AREA", "BARYCENTRIC"] = "ADAP_BARY_AREA",
         add_edge: bool = True,
         metadata_path: Path | None = None,
         provider: str | None = None,

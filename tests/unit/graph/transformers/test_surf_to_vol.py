@@ -140,9 +140,7 @@ class TestTransformSurfaceToVolume:
             )
 
         assert (
-            mock_ops.surface_ops.transform_surface.call_args.kwargs[
-                "resampling_method"
-            ]
+            mock_ops.surface_ops.transform_surface.call_args.kwargs["resampling_method"]
             == "BARYCENTRIC"
         )
 
