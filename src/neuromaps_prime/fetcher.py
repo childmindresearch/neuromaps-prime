@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import random
+import re
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -44,6 +45,10 @@ _MANIFEST_NAME = ".neuromaps_manifest.json"
 # Cross-process locks in the cache dir: one per URI (serializes its download)
 # and one for the shared manifest (serializes its read-modify-write).
 _MANIFEST_LOCK_NAME = ".neuromaps_manifest.lock"
+# Temp files (``<name>.<32 hex>.part``) left by a killed download are removed
+# once untouched this long; a live download rewrites its file continuously.
+_PART_RE = re.compile(r".+\.[0-9a-f]{32}\.part")
+_STALE_PART_S = 24 * 3600
 
 T = TypeVar("T")
 
@@ -206,6 +211,28 @@ def _best_effort_lock(lock: FileLock) -> Iterator[None]:
         lock.release()
 
 
+def _sweep_orphaned_parts(dest_dir: Path) -> None:
+    """Delete stale temp files left in ``dest_dir`` by killed downloads.
+
+    Only files named like this module's temp files and untouched for
+    ``_STALE_PART_S`` seconds are removed. Best-effort: failures are ignored.
+
+    Args:
+        dest_dir: Cache directory to clean.
+    """
+    cutoff = time.time() - _STALE_PART_S
+    try:
+        for path in dest_dir.iterdir():
+            if _PART_RE.fullmatch(path.name):
+                try:
+                    if path.stat().st_mtime < cutoff:
+                        path.unlink(missing_ok=True)
+                except OSError as exc:
+                    _logger.debug("Could not remove stale %s: %s.", path, exc)
+    except OSError as exc:
+        _logger.debug("Could not scan %s for stale files: %s.", dest_dir, exc)
+
+
 def _read_manifest(dest_dir: Path) -> dict[str, str]:
     """Read the download manifest from ``dest_dir``.
 
@@ -319,6 +346,7 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
     # OS releases the lock if that process dies.
     prior = _read_manifest(dest).get(_normalize_uri(uri))
     with _best_effort_lock(_uri_lock(dest, uri)):
+        _sweep_orphaned_parts(dest)
         # Another process fetched this URI while we waited: reuse its result.
         current = _read_manifest(dest).get(_normalize_uri(uri))
         if current is not None and current != prior and (dest / current).is_file():

@@ -254,6 +254,24 @@ class TestDownloadLock:
         ):
             download_and_validate("https://files.osf.io/v1/resources/abcde", tmp_path)
 
+    def test_sweeps_only_stale_part_files(self, tmp_path: Path) -> None:
+        """Test old temp files go; fresh ones and unrelated files stay."""
+        old_age = time.time() - fetcher._STALE_PART_S - 60
+        stale = tmp_path / f"file.surf.gii.{'a' * 32}.part"
+        fresh = tmp_path / f"other.surf.gii.{'b' * 32}.part"
+        unrelated = tmp_path / "user.part"
+        for path in (stale, fresh, unrelated):
+            path.write_bytes(b"x")
+        os.utime(stale, (old_age, old_age))
+        os.utime(unrelated, (old_age, old_age))
+        with patch.object(
+            remote.OSFStorage, "download", return_value=tmp_path / "f.surf.gii"
+        ):
+            download_and_validate("https://files.osf.io/v1/resources/abcde", tmp_path)
+        assert not stale.exists()
+        assert fresh.exists()
+        assert unrelated.exists()
+
     def test_creates_missing_dest_dir(self, tmp_path: Path) -> None:
         """Test the cache dir is created so the lock file can live in it."""
         dest = tmp_path / "nested" / "cache"
