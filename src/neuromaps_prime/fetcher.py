@@ -42,11 +42,9 @@ _MAX_DELAY_S = 90
 
 # Download index stored inside the cache dir (normalized URI -> filename).
 _MANIFEST_NAME = ".neuromaps_manifest.json"
-# Cross-process locks in the cache dir: one per URI (serializes its download)
-# and one for the shared manifest (serializes its read-modify-write).
+# Lock serializing the manifest's read-modify-write (downloads use per-URI locks).
 _MANIFEST_LOCK_NAME = ".neuromaps_manifest.lock"
-# Temp files (``<name>.<32 hex>.part``) left by a killed download are removed
-# once untouched this long; a live download rewrites its file continuously.
+# Temp files (``<name>.<32 hex>.part``) from killed downloads; swept once stale.
 _PART_RE = re.compile(r".+\.[0-9a-f]{32}\.part")
 _STALE_PART_S = 24 * 3600
 
@@ -168,16 +166,16 @@ def _normalize_uri(uri: str) -> str:
 
 
 def _uri_lock(dest_dir: Path, uri: str) -> FileLock:
-    """Return the lock guarding downloads of ``uri`` into ``dest_dir``.
+    """Return the (unacquired) lock for downloads of ``uri`` into ``dest_dir``.
 
-    Locking per URI lets downloads of different files proceed in parallel.
+    One lock per URI lets downloads of different files run in parallel.
 
     Args:
         dest_dir: Cache directory holding the lock file.
         uri: Remote URI being fetched.
 
     Returns:
-        An unacquired ``FileLock`` unique to the normalized ``uri``.
+        A ``FileLock`` unique to the normalized ``uri``.
     """
     digest = hashlib.sha256(_normalize_uri(uri).encode()).hexdigest()[:16]
     return FileLock(dest_dir / f".neuromaps.{digest}.lock")
@@ -187,11 +185,10 @@ def _uri_lock(dest_dir: Path, uri: str) -> FileLock:
 def _best_effort_lock(lock: FileLock) -> Iterator[None]:
     """Hold ``lock`` if it can be acquired; otherwise proceed without it.
 
-    A lock file cannot be created in a read-only cache, or `flock` may be
-    unsupported (some network filesystems). Such a cache can still serve
-    existing files, and a read-only one has no concurrent writers, so an
-    ``OSError`` while acquiring is logged and ignored. Errors raised by the
-    body are never suppressed.
+    The lock file cannot be created in a read-only or missing cache dir, and
+    ``flock`` may be unsupported (some network filesystems). Such a cache can
+    still serve existing files, so an ``OSError`` while acquiring is logged and
+    ignored. Errors raised by the body are never suppressed.
 
     Args:
         lock: The lock to acquire.
@@ -199,38 +196,35 @@ def _best_effort_lock(lock: FileLock) -> Iterator[None]:
     Yields:
         None, once the lock is held or has been skipped.
     """
+    held = True
     try:
         lock.acquire()
     except OSError as exc:
         _logger.debug("Proceeding without lock %s: %s.", lock.lock_file, exc)
-        yield
-        return
+        held = False
     try:
         yield
     finally:
-        lock.release()
+        if held:
+            lock.release()
 
 
 def _sweep_orphaned_parts(dest_dir: Path) -> None:
-    """Delete stale temp files left in ``dest_dir`` by killed downloads.
+    """Delete temp files left in ``dest_dir`` by killed downloads.
 
     Only files named like this module's temp files and untouched for
-    ``_STALE_PART_S`` seconds are removed. Best-effort: failures are ignored.
+    ``_STALE_PART_S`` seconds are removed. Best-effort: errors are ignored.
 
     Args:
         dest_dir: Cache directory to clean.
     """
     cutoff = time.time() - _STALE_PART_S
     try:
-        for path in dest_dir.iterdir():
-            if _PART_RE.fullmatch(path.name):
-                try:
-                    if path.stat().st_mtime < cutoff:
-                        path.unlink(missing_ok=True)
-                except OSError as exc:
-                    _logger.debug("Could not remove stale %s: %s.", path, exc)
+        for path in dest_dir.glob("*.part"):
+            if _PART_RE.fullmatch(path.name) and path.stat().st_mtime < cutoff:
+                path.unlink(missing_ok=True)
     except OSError as exc:
-        _logger.debug("Could not scan %s for stale files: %s.", dest_dir, exc)
+        _logger.debug("Could not sweep stale files in %s: %s.", dest_dir, exc)
 
 
 def _read_manifest(dest_dir: Path) -> dict[str, str]:
@@ -320,14 +314,14 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
     cached copy exists in ``dest_dir``, it is returned with a warning.
     Non-retryable failures raise.
 
-    Safe to call concurrently from several processes sharing one ``dest_dir``
-    (e.g. parallel test workers). Calls for the same URI are serialized with a
-    file lock, so a call blocks, with no timeout, until another process's
-    download of that URI finishes and then reuses its result. Different URIs
-    download in parallel. If the lock cannot be created (e.g. a read-only
-    directory), the call proceeds without it. ``dest_dir`` holds these helper
-    files besides the data: ``.neuromaps_manifest.json`` (download index),
-    ``.neuromaps*.lock`` (lock files, safe to delete when idle) and
+    Safe to call from several processes sharing one ``dest_dir``. Calls for
+    the same URI are serialized by a file lock: a call waits (no timeout) for
+    another process's download of that URI, then reuses its result. Different
+    URIs download in parallel. If the lock cannot be taken (e.g. a read-only
+    ``dest_dir``), the call proceeds without it.
+
+    Besides the data, ``dest_dir`` holds ``.neuromaps_manifest.json`` (download
+    index), ``.neuromaps*.lock`` (lock files, safe to delete when idle) and
     ``*.part`` (in-progress temp files; stale ones are swept after 24 hours).
 
     Args:
@@ -348,17 +342,14 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
         raise ValueError(f"Could not identify storage from uri: {clean_uri}")
     storage = _STORAGES[name]
     dest = Path(dest_dir)
-    try:
-        dest.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:  # e.g. read-only parent; the backend reports real failures
-        _logger.debug("Could not create %s: %s.", dest, exc)
-    # Block (no timeout) while another process downloads this same URI; the
-    # OS releases the lock if that process dies.
-    prior = _read_manifest(dest).get(_normalize_uri(uri))
+    key = _normalize_uri(uri)
+    prior = _read_manifest(dest).get(key)
+    # Blocks while another process downloads this URI; the OS releases the lock
+    # if that process dies.
     with _best_effort_lock(_uri_lock(dest, uri)):
         _sweep_orphaned_parts(dest)
         # Another process fetched this URI while we waited: reuse its result.
-        current = _read_manifest(dest).get(_normalize_uri(uri))
+        current = _read_manifest(dest).get(key)
         if current is not None and current != prior and (dest / current).is_file():
             return dest / current
         try:

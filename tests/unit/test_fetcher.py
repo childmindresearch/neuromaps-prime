@@ -283,14 +283,6 @@ class TestDownloadLock:
         assert fresh.exists()
         assert unrelated.exists()
 
-    def test_creates_missing_dest_dir(self, tmp_path: Path) -> None:
-        """Test the cache dir is created so the lock file can live in it."""
-        dest = tmp_path / "nested" / "cache"
-        stored = dest / "file.surf.gii"
-        with patch.object(remote.OSFStorage, "download", return_value=stored):
-            download_and_validate("https://files.osf.io/v1/resources/abcde", dest)
-        assert dest.is_dir()
-
 
 class TestDownloadAndValidateRetry:
     """download_and_validate retries transient errors, else fails fast."""
