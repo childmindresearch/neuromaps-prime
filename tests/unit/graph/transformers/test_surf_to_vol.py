@@ -81,6 +81,7 @@ class TestTransformSurfaceToVolume:
         basic_params: BasicParams,
         transformer_type: Literal["metric", "label"],
         tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Metric and label paths call correct workbench fn and return volume path."""
         expected_ext = "label.gii" if transformer_type == "label" else "shape.gii"
@@ -101,12 +102,16 @@ class TestTransformSurfaceToVolume:
         wb_fn_name = f"{transformer_type}_to_volume_mapping"
         wb_patch = f"neuromaps_prime.graph.transforms.surface.workbench.{wb_fn_name}"
 
-        with patch(wb_patch, return_value=MagicMock(volume_out=produced)) as mock_wb:
+        with (
+            patch(wb_patch, return_value=MagicMock(volume_out=produced)) as mock_wb,
+            caplog.at_level("INFO", logger="neuromaps_prime.graph.transforms.surface"),
+        ):
             result = mock_ops.surface_ops.transform_surface_to_volume(
                 transformer_type=transformer_type, **basic_params._asdict()
             )
 
         assert result == expected_out
+        assert "ribbon-constrained." in caplog.text
         mock_ops.surface_ops.transform_surface.assert_called_once()
         assert mock_ops.surface_ops.transform_surface.call_args.kwargs[
             "output_file_path"
@@ -180,7 +185,7 @@ class TestTransformSurfaceToVolume:
             space=params.target_space
         )
         # Verify get_surface_atlas used the 'highest' density found
-        _, kwargs = mock_ops.surface_ops.cache.get_surface_atlas.call_args
+        _, kwargs = mock_ops.surface_ops.cache.get_surface_atlas.call_args_list[0]
         assert kwargs["density"] == "164k"
 
     def test_raises_on_failed_surface_transform(
@@ -206,4 +211,88 @@ class TestTransformSurfaceToVolume:
         with pytest.raises(FileNotFoundError, match="Unable to find target surface"):
             mock_ops.surface_ops.transform_surface_to_volume(
                 transformer_type="metric", **basic_params._asdict()
+            )
+
+    @pytest.mark.parametrize("transformer_type", ["metric", "label"])
+    @pytest.mark.parametrize("same_space", [False, True])
+    def test_midthickness_only_nearest_vertex(
+        self,
+        mock_ops: NeuromapsGraph,
+        basic_params: BasicParams,
+        transformer_type: Literal["metric", "label"],
+        tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
+        *,
+        same_space: bool,
+    ) -> None:
+        """Use nearest-vertex mapping after resampling or directly on the input."""
+        if same_space:
+            basic_params = basic_params._replace(
+                target_space=basic_params.source_space, target_density=None
+            )
+        intermediate = tmp_path / "resampled.func.gii"
+        mock_ops.surface_ops.transform_surface.return_value = TransformResult(
+            output_path=intermediate
+        )
+        mock_ops.surface_ops.utils.collect_space_metadata.return_value = None
+        mid = MagicMock()
+        mock_ops.surface_ops.cache.get_surface_atlas.side_effect = [mid, None, None]
+        result_path = Path(basic_params.output_file_path)
+        volume_path = tmp_path / "wb-output.nii.gz"
+        volume_path.touch()
+        wb_fn = (
+            "neuromaps_prime.graph.transforms.surface.workbench."
+            f"{transformer_type}_to_volume_mapping"
+        )
+        with patch(wb_fn, return_value=MagicMock(volume_out=volume_path)) as wb:
+            result = mock_ops.surface_to_volume_transformer(
+                transformer_type=transformer_type,
+                distance_mm=0.4,
+                **basic_params._asdict(),
+            )
+
+        assert result == result_path
+        assert wb.call_args.kwargs["distance"] == 0.4
+        assert wb.call_args.kwargs["ribbon_constrained"] is None
+        assert wb.call_args.kwargs[transformer_type] == (
+            basic_params.input_file if same_space else intermediate
+        )
+        assert mock_ops.surface_ops.transform_surface.call_count == int(not same_space)
+        assert "Falling back to nearest-vertex surface-to-volume" in caplog.text
+
+    def test_explicit_ribbon_requires_both_boundaries(
+        self, mock_ops: NeuromapsGraph, basic_params: BasicParams, tmp_path: Path
+    ) -> None:
+        """Require both boundaries even when a nearest-vertex distance is given."""
+        ops = mock_ops.surface_ops
+        ops.transform_surface.return_value = TransformResult(
+            output_path=tmp_path / "out.func.gii"
+        )
+        ops.cache.get_surface_atlas.side_effect = [MagicMock(), None, MagicMock()]
+        with pytest.raises(ValueError, match="requires white and pial"):
+            mock_ops.surface_to_volume_transformer(
+                transformer_type="metric",
+                mapping_method="ribbon",
+                distance_mm=0.4,
+                **basic_params._asdict(),
+            )
+
+    @pytest.mark.parametrize("distance", [None, 0, -1, float("inf"), float("nan")])
+    def test_nearest_vertex_needs_positive_finite_distance(
+        self,
+        mock_ops: NeuromapsGraph,
+        basic_params: BasicParams,
+        distance: float | None,
+        tmp_path: Path,
+    ) -> None:
+        """Reject invalid distance limits before invoking Workbench mapping."""
+        mock_ops.surface_ops.transform_surface.return_value = TransformResult(
+            output_path=tmp_path / "out.func.gii"
+        )
+        with pytest.raises(ValueError, match="finite, positive distance_mm"):
+            mock_ops.surface_to_volume_transformer(
+                transformer_type="metric",
+                mapping_method="nearest_vertex",
+                distance_mm=distance,
+                **basic_params._asdict(),
             )

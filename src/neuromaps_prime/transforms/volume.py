@@ -97,7 +97,7 @@ def vol_to_vol(
 def metric_surface_project(
     volume: Path,
     surface: Path,
-    ribbon_surfs: workbench.VolumeToSurfaceMappingRibbonConstrainedParamsDict,  # type: ignore[valid-type]
+    ribbon_surfs: workbench.VolumeToSurfaceMappingRibbonConstrainedParamsDict | None,  # type: ignore[valid-type]
     out_fpath: str,
 ) -> Path:
     """Project a volumetric image to a surface from source space to target space.
@@ -105,7 +105,7 @@ def metric_surface_project(
     Args:
         volume: Path to the source NIfTI metric annotation to be projected.
         surface: Path to the target surface to project to.
-        ribbon_surfs: Ribbon surfaces to constrain projections to.
+        ribbon_surfs: Ribbon surfaces or None for trilinear sampling.
         out_fpath: Full output file path to projected annotation.
 
     Returns:
@@ -116,12 +116,17 @@ def metric_surface_project(
     """
     final_path = Path(out_fpath)
 
-    projected_vol = workbench.volume_to_surface_mapping(
-        volume=volume,
-        surface=surface,
-        ribbon_constrained=ribbon_surfs,
-        metric_out=final_path.name,
-    )
+    if ribbon_surfs is None:
+        projected_vol = workbench.volume_to_surface_mapping(
+            volume=volume, surface=surface, metric_out=final_path.name, trilinear=True
+        )
+    else:
+        projected_vol = workbench.volume_to_surface_mapping(
+            volume=volume,
+            surface=surface,
+            ribbon_constrained=ribbon_surfs,
+            metric_out=final_path.name,
+        )
     written = Path(projected_vol.metric_out)
 
     if not written.exists():
@@ -138,7 +143,10 @@ def metric_surface_project(
 def label_surface_project(
     volume: Path,
     surface: Path,
-    ribbon_surfs: workbench.VolumeLabelToSurfaceMappingRibbonConstrainedParamsDict,  # type: ignore[valid-type]
+    ribbon_surfs: (
+        workbench.VolumeLabelToSurfaceMappingRibbonConstrainedParamsDict  # type: ignore[valid-type]
+        | None
+    ),
     out_fpath: str,
 ) -> Path:
     """Project a volumetric image to a surface from source space to target space.
@@ -146,7 +154,7 @@ def label_surface_project(
     Args:
         volume: Path to the source NIfTI label annotation to be projected.
         surface: Path to the target surface to project to.
-        ribbon_surfs: Ribbon surfaces to constrain projections to.
+        ribbon_surfs: Ribbon surfaces or None to sample the enclosing voxel.
         out_fpath: Full output file path to projected annotation.
 
     Returns:

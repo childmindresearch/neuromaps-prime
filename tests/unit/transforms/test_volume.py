@@ -234,8 +234,31 @@ class TestVolumeToSurfaceProjection:
         assert str(result) == mock_paths.output
         assert result.exists()
 
-    def test_label_surface_project(self, mock_paths: Vol2SurfOutput) -> None:
-        """Test label volume-to-surface projection."""
+    def test_metric_surface_project_trilinear(
+        self, mock_wb_project: MagicMock, mock_paths: Vol2SurfOutput
+    ) -> None:
+        """Pass the trilinear flag when projecting a metric onto midthickness."""
+        result = metric_surface_project(
+            volume=mock_paths.volume,
+            surface=mock_paths.surface,
+            ribbon_surfs=None,
+            out_fpath=mock_paths.output,
+        )
+        mock_wb_project.assert_called_once_with(
+            volume=mock_paths.volume,
+            surface=mock_paths.surface,
+            metric_out=Path(mock_paths.output).name,
+            trilinear=True,
+        )
+        assert result == Path(mock_paths.output)
+        assert result.exists()
+
+    @pytest.mark.parametrize("use_ribbon", [True, False])
+    def test_label_surface_project(
+        self, mock_paths: Vol2SurfOutput, *, use_ribbon: bool
+    ) -> None:
+        """Use ribbon mapping or enclosing-voxel sampling for labels."""
+        ribbon = mock_paths.ribbon_surfs if use_ribbon else None
         with (
             patch(
                 "neuromaps_prime.transforms.volume.workbench.volume_label_import",
@@ -251,7 +274,7 @@ class TestVolumeToSurfaceProjection:
             result = label_surface_project(
                 volume=mock_paths.volume,
                 surface=mock_paths.surface,
-                ribbon_surfs=mock_paths.ribbon_surfs,
+                ribbon_surfs=ribbon,
                 out_fpath=mock_paths.output,
             )
         mock_import.assert_called_once_with(
@@ -260,7 +283,7 @@ class TestVolumeToSurfaceProjection:
         mock_wb.assert_called_once_with(
             volume=mock_paths.volume,
             surface=mock_paths.surface,
-            ribbon_constrained=mock_paths.ribbon_surfs,
+            ribbon_constrained=ribbon,
             label_out=Path(mock_paths.output).name,
         )
         assert str(result) == mock_paths.output
