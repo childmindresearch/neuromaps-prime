@@ -5,6 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
@@ -140,6 +143,44 @@ class TestDownloadAndValidate:
                 "https://files.osf.io/v1/resources/abcde", tmp_path
             )
         assert result == stored
+
+
+class TestDownloadLock:
+    """Test suite for serialization of concurrent downloads."""
+
+    def test_concurrent_downloads_are_serialized(self, tmp_path: Path) -> None:
+        """Test only one download into a cache dir runs at a time."""
+        state = {"active": 0, "peak": 0}
+        guard = threading.Lock()
+
+        def slow_download(_url: str, dest: Path) -> Path:
+            with guard:
+                state["active"] += 1
+                state["peak"] = max(state["peak"], state["active"])
+            time.sleep(0.05)
+            with guard:
+                state["active"] -= 1
+            return dest / "file.surf.gii"
+
+        uri = "https://files.osf.io/v1/resources/abcde"
+        with (
+            patch.object(remote.OSFStorage, "download", side_effect=slow_download),
+            ThreadPoolExecutor(max_workers=4) as pool,
+        ):
+            futures = [
+                pool.submit(download_and_validate, uri, tmp_path) for _ in range(4)
+            ]
+            for f in futures:
+                f.result()
+        assert state["peak"] == 1
+
+    def test_creates_missing_dest_dir(self, tmp_path: Path) -> None:
+        """Test the cache dir is created so the lock file can live in it."""
+        dest = tmp_path / "nested" / "cache"
+        stored = dest / "file.surf.gii"
+        with patch.object(remote.OSFStorage, "download", return_value=stored):
+            download_and_validate("https://files.osf.io/v1/resources/abcde", dest)
+        assert dest.is_dir()
 
 
 class TestDownloadAndValidateRetry:

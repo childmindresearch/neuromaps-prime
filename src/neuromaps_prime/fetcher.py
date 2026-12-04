@@ -10,6 +10,7 @@ from typing import TypeVar
 from urllib.parse import urlparse, urlsplit, urlunsplit
 
 import requests
+from filelock import FileLock
 
 from neuromaps_prime import remote
 
@@ -37,6 +38,8 @@ _MAX_DELAY_S = 90
 
 # Download index stored inside the cache dir (normalized URI -> filename).
 _MANIFEST_NAME = ".neuromaps_manifest.json"
+# Cross-process lock serializing downloads into one cache dir.
+_LOCK_NAME = ".neuromaps.lock"
 
 T = TypeVar("T")
 
@@ -254,21 +257,25 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
         raise ValueError(f"Could not identify storage from uri: {clean_uri}")
     storage = _STORAGES[name]
     dest = Path(dest_dir)
-    try:
-        path = _with_retries(lambda: storage.download(uri, dest))  # type: ignore[attr-defined]
-    except Exception as exc:
-        if not _is_retryable(exc):
+    dest.mkdir(parents=True, exist_ok=True)
+    # Block (no timeout) while another process downloads into ``dest``; the
+    # OS releases the lock if that process dies.
+    with FileLock(dest / _LOCK_NAME):
+        try:
+            path = _with_retries(lambda: storage.download(uri, dest))  # type: ignore[attr-defined]
+        except Exception as exc:
+            if not _is_retryable(exc):
+                raise
+            cached = _cached_copy(dest, uri)
+            if cached is not None:
+                _logger.warning(
+                    "Remote fetch of %s resource failed (%s); serving cached copy"
+                    " at %s; it may be stale.",
+                    name,
+                    type(exc).__name__,
+                    cached,
+                )
+                return cached
             raise
-        cached = _cached_copy(dest, uri)
-        if cached is not None:
-            _logger.warning(
-                "Remote fetch of %s resource failed (%s); serving cached copy"
-                " at %s; it may be stale.",
-                name,
-                type(exc).__name__,
-                cached,
-            )
-            return cached
-        raise
-    _record_download(dest, uri, path.name)
-    return path
+        _record_download(dest, uri, path.name)
+        return path
