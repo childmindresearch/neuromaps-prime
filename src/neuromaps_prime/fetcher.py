@@ -320,6 +320,16 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
     cached copy exists in ``dest_dir``, it is returned with a warning.
     Non-retryable failures raise.
 
+    Safe to call concurrently from several processes sharing one ``dest_dir``
+    (e.g. parallel test workers). Calls for the same URI are serialized with a
+    file lock, so a call blocks, with no timeout, until another process's
+    download of that URI finishes and then reuses its result. Different URIs
+    download in parallel. If the lock cannot be created (e.g. a read-only
+    directory), the call proceeds without it. ``dest_dir`` holds these helper
+    files besides the data: ``.neuromaps_manifest.json`` (download index),
+    ``.neuromaps*.lock`` (lock files, safe to delete when idle) and
+    ``*.part`` (in-progress temp files; stale ones are swept after 24 hours).
+
     Args:
         uri: Remote URI to fetch data from
         dest_dir: Directory to download the file into
