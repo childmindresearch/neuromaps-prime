@@ -315,11 +315,8 @@ def _cached_copy(dest_dir: Path, uri: str) -> Path | None:
         Path to the cached file, or None if no usable copy is present.
     """
     name = _read_manifest(dest_dir).get(_normalize_uri(uri))
-    if name is None:
-        name = urlsplit(uri).path.rsplit("/", 1)[-1] or None
-    if name is None:
-        return None
-    return _cache_file(dest_dir, name)
+    name = name or urlsplit(uri).path.rsplit("/", 1)[-1]
+    return _cache_file(dest_dir, name) if name else None
 
 
 def download_and_validate(uri: str, dest_dir: str | Path) -> Path:

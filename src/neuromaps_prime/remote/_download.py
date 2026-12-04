@@ -6,7 +6,8 @@ from pathlib import Path
 
 import requests
 
-_TIMEOUT_S = 90
+# Request timeout (seconds) for every remote call.
+TIMEOUT_S = 90
 
 
 def download_to_file(
@@ -33,7 +34,7 @@ def download_to_file(
             reject the download.
     """
     part = target.with_name(f"{target.name}.{uuid.uuid4().hex}.part")
-    r = requests.get(url, stream=True, headers=headers, timeout=_TIMEOUT_S)
+    r = requests.get(url, stream=True, headers=headers, timeout=TIMEOUT_S)
     try:
         r.raise_for_status()
         with part.open("wb") as f:

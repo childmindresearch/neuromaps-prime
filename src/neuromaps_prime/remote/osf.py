@@ -8,7 +8,7 @@ from pathlib import Path
 import requests
 from pydantic import BaseModel
 
-from ._download import download_to_file
+from ._download import TIMEOUT_S, download_to_file
 
 _logger = logging.getLogger(__name__)
 
@@ -44,7 +44,7 @@ class OSFStorage(BaseModel, ABC):
 
     def get_meta(self, url: str) -> OSFFileMeta:
         """Get metadata from remote OSF file."""
-        r = requests.get(url, params={"meta": ""}, timeout=90)
+        r = requests.get(url, params={"meta": ""}, timeout=TIMEOUT_S)
         r.raise_for_status()
         return OSFFileMeta(**r.json()["data"]["attributes"])
 

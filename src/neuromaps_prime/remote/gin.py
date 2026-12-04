@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 import requests
 from pydantic import BaseModel
 
-from ._download import download_to_file
+from ._download import TIMEOUT_S, download_to_file
 
 
 class GINFileMeta(BaseModel):
@@ -45,7 +45,7 @@ class GINStorage(BaseModel):
         ``Content-Disposition`` header, falling back to the URL's final path
         segment.
         """
-        r = requests.head(url, timeout=90)
+        r = requests.head(url, timeout=TIMEOUT_S)
         r.raise_for_status()
         name = _filename_from_disposition(r.headers.get("Content-Disposition"))
         if not name:

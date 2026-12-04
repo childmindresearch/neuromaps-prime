@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlsplit, urlunsplit
 import requests
 from pydantic import BaseModel, SecretStr
 
-from ._download import download_to_file
+from ._download import TIMEOUT_S, download_to_file
 
 _logger = logging.getLogger(__name__)
 
@@ -67,7 +67,10 @@ class GitHubStorage(BaseModel):
         token = self._extract_token(url)
         api_url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
         r = requests.get(
-            api_url, params={"ref": ref}, headers=self._auth_header(token), timeout=90
+            api_url,
+            params={"ref": ref},
+            headers=self._auth_header(token),
+            timeout=TIMEOUT_S,
         )
         r.raise_for_status()
         return GitHubFileMeta(**r.json())
