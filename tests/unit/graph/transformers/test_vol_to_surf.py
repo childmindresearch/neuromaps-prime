@@ -123,6 +123,7 @@ class TestVolumeToSurfaceTransformer:
         basic_params: BasicParams,
         transformer_type: Literal["label", "metric"],
         tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test successful volume-to-surface transformation."""
         basic_params = basic_params._replace(transformer_type=transformer_type)
@@ -136,7 +137,10 @@ class TestVolumeToSurfaceTransformer:
         mock_transformer.volume_ops.cache.require_surface_atlas.side_effect = (
             self.make_atlas_side_effect(tmp_path)
         )
-        with self.mock_projections(projected_file) as m:
+        with (
+            self.mock_projections(projected_file) as m,
+            caplog.at_level("INFO", logger="neuromaps_prime.graph.transforms.volume"),
+        ):
             mock_transformer.volume_ops.surface_ops.transform_surface.return_value = (
                 TransformResult(output_path=expected_output)
             )
@@ -168,6 +172,7 @@ class TestVolumeToSurfaceTransformer:
             m.label_project.assert_called_once()
             m.metric_project.assert_not_called()
         mock_transformer.volume_ops.surface_ops.transform_surface.assert_called_once()
+        assert "ribbon-constrained." in caplog.text
         assert result == expected_output
 
     @pytest.mark.parametrize(
@@ -271,6 +276,7 @@ class TestVolumeToSurfaceTransformer:
         target_density: str | None,
         expected_density: str,
         tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Project directly onto the selected mesh without a surface route."""
         params = basic_params._replace(
@@ -299,6 +305,8 @@ class TestVolumeToSurfaceTransformer:
         )
         ops.surface_ops.transform_surface.assert_not_called()
         assert result == expected_output
+        method = "trilinear" if transformer_type == "metric" else "enclosing voxel"
+        assert f"Falling back to {method} volume-to-surface" in caplog.text
 
     def test_same_space_rejects_conflicting_densities(
         self, mock_transformer: NeuromapsGraph, basic_params: BasicParams

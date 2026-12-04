@@ -6,6 +6,7 @@ pipeline. All resource lookups go through GraphCache directly.
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING, Any, Literal
 
 from niwrap import workbench
@@ -29,6 +30,8 @@ from neuromaps_prime.transforms.volume import (
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+_logger = logging.getLogger(__name__)
 
 
 class VolumeTransformOps(BaseModel):
@@ -166,11 +169,11 @@ class VolumeTransformOps(BaseModel):
         provider: str | None = None,
         mapping_method: Literal["auto", "ribbon", "midthickness"] = "auto",
     ) -> TransformResult:
-        """Project a volume into surface space then resample to target_space.
+        """Project a volume in the source space onto a surface.
 
-        Two-stage pipeline:
-          1. Project volume → surface in the source space.
-          2. Resample when the target space differs.
+        The projection runs on a mesh in the source volume's space. If the
+        target space differs, a separate surface-to-surface transformation
+        resamples the resulting GIFTI onto the target mesh.
 
         Args:
             transformer_type: ``'metric'`` or ``'label'``.
@@ -200,8 +203,9 @@ class VolumeTransformOps(BaseModel):
 
         Raises:
             FileNotFoundError: If input_file does not exist.
-            ValueError: If transformer_type is invalid or required surface
-                resources are missing.
+            ValueError: If the input is not a NIfTI, the transform or mapping
+                method is invalid, same-space densities differ, or a required
+                transform or surface resource is missing.
         """
         if transformer_type not in ("metric", "label"):
             raise ValueError(
@@ -292,13 +296,15 @@ class VolumeTransformOps(BaseModel):
             Path to the projected GIFTI surface file.
 
         Raises:
-            ValueError: If any required surface atlas is missing.
+            ValueError: If the mapping method is invalid or a required surface
+                atlas is missing.
         """
         if mapping_method not in ("auto", "ribbon", "midthickness"):
             raise ValueError(
                 f"Invalid volume-to-surface mapping method: {mapping_method!r}"
             )
 
+        fallback = "trilinear" if transformer_type == "metric" else "enclosing voxel"
         ribbon = None
         if mapping_method != "midthickness":
             white = self.cache.get_surface_atlas(
@@ -308,11 +314,20 @@ class VolumeTransformOps(BaseModel):
                 source_space, source_density, hemisphere, "pial"
             )
             if white is not None and pial is not None:
-                ribbon = white.fetch(), pial.fetch()
+                ribbon = {"white": white.fetch(), "pial": pial.fetch()}
             elif mapping_method == "ribbon":
                 raise ValueError(
                     f"Ribbon mapping requires white and pial surfaces for "
                     f"{source_space!r} ({source_density}, {hemisphere})."
+                )
+            else:
+                _logger.warning(
+                    "White and pial surfaces are not both registered for %s (%s, %s). "
+                    "Falling back to %s volume-to-surface mapping on midthickness.",
+                    source_space,
+                    source_density,
+                    hemisphere,
+                    fallback,
                 )
 
         source_surface = self.cache.require_surface_atlas(
@@ -321,11 +336,18 @@ class VolumeTransformOps(BaseModel):
             hemisphere=hemisphere,
             resource_type=area_resource if ribbon is not None else "midthickness",
         ).fetch()
+        _logger.info(
+            "Volume-to-surface mapping in %s (%s, %s): %s.",
+            source_space,
+            source_density,
+            hemisphere,
+            "ribbon-constrained" if ribbon is not None else fallback,
+        )
 
         if transformer_type == "metric":
             metric_ribbon_surfs = (
                 workbench.volume_to_surface_mapping_ribbon_constrained(
-                    inner_surf=ribbon[0], outer_surf=ribbon[1]
+                    inner_surf=ribbon["white"], outer_surf=ribbon["pial"]
                 )
                 if ribbon is not None
                 else None
@@ -344,7 +366,7 @@ class VolumeTransformOps(BaseModel):
             )
         label_ribbon_surfs = (
             workbench.volume_label_to_surface_mapping_ribbon_constrained(
-                inner_surf=ribbon[0], outer_surf=ribbon[1]
+                inner_surf=ribbon["white"], outer_surf=ribbon["pial"]
             )
             if ribbon is not None
             else None

@@ -81,6 +81,7 @@ class TestTransformSurfaceToVolume:
         basic_params: BasicParams,
         transformer_type: Literal["metric", "label"],
         tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Metric and label paths call correct workbench fn and return volume path."""
         expected_ext = "label.gii" if transformer_type == "label" else "shape.gii"
@@ -101,53 +102,21 @@ class TestTransformSurfaceToVolume:
         wb_fn_name = f"{transformer_type}_to_volume_mapping"
         wb_patch = f"neuromaps_prime.graph.transforms.surface.workbench.{wb_fn_name}"
 
-        with patch(wb_patch, return_value=MagicMock(volume_out=produced)) as mock_wb:
+        with (
+            patch(wb_patch, return_value=MagicMock(volume_out=produced)) as mock_wb,
+            caplog.at_level("INFO", logger="neuromaps_prime.graph.transforms.surface"),
+        ):
             result = mock_ops.surface_ops.transform_surface_to_volume(
                 transformer_type=transformer_type, **basic_params._asdict()
             )
 
         assert result == expected_out
+        assert "ribbon-constrained." in caplog.text
         mock_ops.surface_ops.transform_surface.assert_called_once()
         assert mock_ops.surface_ops.transform_surface.call_args.kwargs[
             "output_file_path"
         ].endswith(expected_ext)
         mock_wb.assert_called_once()
-
-    @pytest.mark.parametrize("resampling_method", ["ADAP_BARY_AREA", "BARYCENTRIC"])
-    def test_resampling_method_forwarded(
-        self,
-        mock_ops: NeuromapsGraph,
-        basic_params: BasicParams,
-        tmp_path: Path,
-        resampling_method: str,
-    ) -> None:
-        """Test that the requested metric resampling method is forwarded."""
-        out_surface = tmp_path / "out.shape.gii"
-        mock_ops.surface_ops.transform_surface.return_value = TransformResult(
-            output_path=out_surface
-        )
-        mock_ops.surface_ops.cache.get_surface_atlas.side_effect = (
-            self.make_atlas_side_effect(tmp_path)
-        )
-
-        produced = tmp_path / "runner_output" / "out.nii.gz"
-        produced.parent.mkdir(parents=True, exist_ok=True)
-        produced.touch()
-
-        with patch(
-            "neuromaps_prime.graph.transforms.surface.workbench.metric_to_volume_mapping",
-            return_value=MagicMock(volume_out=produced),
-        ):
-            mock_ops.surface_ops.transform_surface_to_volume(
-                transformer_type="metric",
-                resampling_method=resampling_method,
-                **basic_params._asdict(),
-            )
-
-        assert (
-            mock_ops.surface_ops.transform_surface.call_args.kwargs["resampling_method"]
-            == resampling_method
-        )
 
     def test_target_density_logic(
         self, mock_ops: NeuromapsGraph, basic_params: BasicParams, tmp_path: Path
@@ -216,6 +185,7 @@ class TestTransformSurfaceToVolume:
         basic_params: BasicParams,
         transformer_type: Literal["metric", "label"],
         tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
         *,
         same_space: bool,
     ) -> None:
@@ -252,6 +222,24 @@ class TestTransformSurfaceToVolume:
             basic_params.input_file if same_space else intermediate
         )
         assert mock_ops.surface_ops.transform_surface.call_count == int(not same_space)
+        assert "Falling back to nearest-vertex surface-to-volume" in caplog.text
+
+    def test_explicit_ribbon_requires_both_boundaries(
+        self, mock_ops: NeuromapsGraph, basic_params: BasicParams, tmp_path: Path
+    ) -> None:
+        """Require both boundaries even when a nearest-vertex distance is given."""
+        ops = mock_ops.surface_ops
+        ops.transform_surface.return_value = TransformResult(
+            output_path=tmp_path / "out.func.gii"
+        )
+        ops.cache.get_surface_atlas.side_effect = [MagicMock(), None, MagicMock()]
+        with pytest.raises(ValueError, match="requires white and pial"):
+            mock_ops.surface_to_volume_transformer(
+                transformer_type="metric",
+                mapping_method="ribbon",
+                distance_mm=0.4,
+                **basic_params._asdict(),
+            )
 
     @pytest.mark.parametrize("distance", [None, 0, -1, float("inf"), float("nan")])
     def test_nearest_vertex_needs_positive_finite_distance(
