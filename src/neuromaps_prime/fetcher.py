@@ -282,6 +282,25 @@ def _record_download(dest_dir: Path, uri: str, filename: str) -> None:
         _logger.warning("Could not update download manifest: %s", exc)
 
 
+def _cache_file(dest_dir: Path, name: str) -> Path | None:
+    """Return ``dest_dir / name`` if it is a regular file directly in ``dest_dir``.
+
+    Rejects names that escape the directory (``../x``, absolute paths), since
+    manifest entries come from a file that may be shared or corrupt.
+
+    Args:
+        dest_dir: Cache directory.
+        name: File name to look up.
+
+    Returns:
+        The file path, or None if it is missing or outside ``dest_dir``.
+    """
+    candidate = dest_dir / name
+    if candidate.parent != dest_dir or not candidate.is_file():
+        return None
+    return candidate
+
+
 def _cached_copy(dest_dir: Path, uri: str) -> Path | None:
     """Return a previously downloaded copy of ``uri`` in ``dest_dir``, if any.
 
@@ -300,10 +319,7 @@ def _cached_copy(dest_dir: Path, uri: str) -> Path | None:
         name = urlsplit(uri).path.rsplit("/", 1)[-1] or None
     if name is None:
         return None
-    candidate = dest_dir / name
-    if not candidate.is_file() or candidate.parent != dest_dir:
-        return None
-    return candidate
+    return _cache_file(dest_dir, name)
 
 
 def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
@@ -350,8 +366,8 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
         _sweep_orphaned_parts(dest)
         # Another process fetched this URI while we waited: reuse its result.
         current = _read_manifest(dest).get(key)
-        if current is not None and current != prior and (dest / current).is_file():
-            return dest / current
+        if current and current != prior and (reused := _cache_file(dest, current)):
+            return reused
         try:
             path = _with_retries(lambda: storage.download(uri, dest))  # type: ignore[attr-defined]
         except Exception as exc:

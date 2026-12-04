@@ -220,6 +220,37 @@ class TestDownloadLock:
         assert result == stored
         mock_download.assert_not_called()
 
+    @pytest.mark.parametrize("escape", ["../outside.gii", "/etc/hostname"])
+    def test_reuse_rejects_manifest_entry_outside_cache(
+        self, tmp_path: Path, escape: str
+    ) -> None:
+        """Test a manifest name escaping the cache dir is never returned."""
+        cache = tmp_path / "cache"
+        cache.mkdir()
+        (tmp_path / "outside.gii").write_bytes(b"secret")
+        uri = "https://files.osf.io/v1/resources/abcde"
+        stored = cache / "file.surf.gii"
+        acquiring = threading.Event()
+        real_acquire = FileLock.acquire
+
+        def spy_acquire(lock: FileLock, *args: object, **kwargs: object) -> object:
+            acquiring.set()
+            return real_acquire(lock, *args, **kwargs)
+
+        with (
+            patch.object(
+                remote.OSFStorage, "download", return_value=stored
+            ) as mock_download,
+            ThreadPoolExecutor(max_workers=1) as pool,
+            fetcher._uri_lock(cache, uri),
+        ):
+            with patch.object(FileLock, "acquire", spy_acquire):
+                future = pool.submit(download_and_validate, uri, cache)
+                assert acquiring.wait(timeout=10)
+            _write_manifest(cache, {fetcher._normalize_uri(uri): escape})
+        assert future.result(timeout=10) == stored
+        mock_download.assert_called_once()
+
     def test_stale_manifest_entry_still_downloads(self, tmp_path: Path) -> None:
         """Test an entry that predates the call does not skip the download."""
         uri = "https://files.osf.io/v1/resources/abcde"
