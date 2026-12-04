@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -224,6 +225,34 @@ class TestDownloadLock:
         assert set(fetcher._read_manifest(tmp_path)) == {
             fetcher._normalize_uri(u) for u in uris
         }
+
+    @pytest.mark.skipif(
+        os.name == "nt" or os.geteuid() == 0,
+        reason="needs POSIX permissions enforced for the current user",
+    )
+    def test_read_only_cache_still_served(self, tmp_path: Path) -> None:
+        """Test an unwritable cache dir does not stop serving existing files."""
+        stored = tmp_path / "file.surf.gii"
+        stored.write_bytes(b"data")
+        tmp_path.chmod(0o555)
+        try:
+            with patch.object(remote.OSFStorage, "download", return_value=stored):
+                result = download_and_validate(
+                    "https://files.osf.io/v1/resources/abcde", tmp_path
+                )
+        finally:
+            tmp_path.chmod(0o755)
+        assert result == stored
+
+    def test_body_oserror_not_suppressed(self, tmp_path: Path) -> None:
+        """Test an OSError from the download is not swallowed by the lock skip."""
+        with (
+            patch.object(
+                remote.OSFStorage, "download", side_effect=PermissionError("denied")
+            ),
+            pytest.raises(PermissionError, match="denied"),
+        ):
+            download_and_validate("https://files.osf.io/v1/resources/abcde", tmp_path)
 
     def test_creates_missing_dest_dir(self, tmp_path: Path) -> None:
         """Test the cache dir is created so the lock file can live in it."""

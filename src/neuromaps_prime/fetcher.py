@@ -6,7 +6,8 @@ import logging
 import random
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TypeVar
 from urllib.parse import urlparse, urlsplit, urlunsplit
@@ -177,6 +178,34 @@ def _uri_lock(dest_dir: Path, uri: str) -> FileLock:
     return FileLock(dest_dir / f".neuromaps.{digest}.lock")
 
 
+@contextmanager
+def _best_effort_lock(lock: FileLock) -> Iterator[None]:
+    """Hold ``lock`` if it can be acquired; otherwise proceed without it.
+
+    A lock file cannot be created in a read-only cache, or `flock` may be
+    unsupported (some network filesystems). Such a cache can still serve
+    existing files, and a read-only one has no concurrent writers, so an
+    ``OSError`` while acquiring is logged and ignored. Errors raised by the
+    body are never suppressed.
+
+    Args:
+        lock: The lock to acquire.
+
+    Yields:
+        None, once the lock is held or has been skipped.
+    """
+    try:
+        lock.acquire()
+    except OSError as exc:
+        _logger.debug("Proceeding without lock %s: %s.", lock.lock_file, exc)
+        yield
+        return
+    try:
+        yield
+    finally:
+        lock.release()
+
+
 def _read_manifest(dest_dir: Path) -> dict[str, str]:
     """Read the download manifest from ``dest_dir``.
 
@@ -282,11 +311,14 @@ def download_and_validate(uri: str, dest_dir: str | Path) -> Path:
         raise ValueError(f"Could not identify storage from uri: {clean_uri}")
     storage = _STORAGES[name]
     dest = Path(dest_dir)
-    dest.mkdir(parents=True, exist_ok=True)
+    try:
+        dest.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:  # e.g. read-only parent; the backend reports real failures
+        _logger.debug("Could not create %s: %s.", dest, exc)
     # Block (no timeout) while another process downloads this same URI; the
     # OS releases the lock if that process dies.
     prior = _read_manifest(dest).get(_normalize_uri(uri))
-    with _uri_lock(dest, uri):
+    with _best_effort_lock(_uri_lock(dest, uri)):
         # Another process fetched this URI while we waited: reuse its result.
         current = _read_manifest(dest).get(_normalize_uri(uri))
         if current is not None and current != prior and (dest / current).is_file():
