@@ -428,7 +428,7 @@ def cornblath(
             parcels implied by the parcellation.
 
     References:
-        Cornblath et al. (2020). Communications Biology, 3(1), 1-12.
+        Cornblath et al. (2020). Communications Biology, 3, 261.
     """
     data_array = _resolve_data(data, {})
     result = spin_data(

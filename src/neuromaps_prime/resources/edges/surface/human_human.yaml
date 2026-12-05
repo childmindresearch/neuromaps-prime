@@ -65,6 +65,8 @@
       references:
       - citation: Paquola, C, et al. 2021. eLife, 10:e70119
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. A multimodal surface matching (MSM) surface registration pipeline to bridge atlases across the MNI and the Freesurfer/Human Connectome Project Worlds. OHBM Annual Meeting (virtual).
+        url: https://bigbrainwarp.readthedocs.io/en/latest/pages/citing.html
 
 - from: fsLR
   to: BigBrain
@@ -77,6 +79,8 @@
       references:
       - citation: Paquola, C, et al. 2021. eLife, 10:e70119
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. A multimodal surface matching (MSM) surface registration pipeline to bridge atlases across the MNI and the Freesurfer/Human Connectome Project Worlds. OHBM Annual Meeting (virtual).
+        url: https://bigbrainwarp.readthedocs.io/en/latest/pages/citing.html
 
 - from: BigBrain
   to: fsaverage
@@ -89,6 +93,8 @@
       references:
       - citation: Paquola, C, et al. 2021. eLife, 10:e70119
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. A multimodal surface matching (MSM) surface registration pipeline to bridge atlases across the MNI and the Freesurfer/Human Connectome Project Worlds. OHBM Annual Meeting (virtual).
+        url: https://bigbrainwarp.readthedocs.io/en/latest/pages/citing.html
 
 - from: fsaverage
   to: BigBrain
@@ -101,6 +107,8 @@
       references:
       - citation: Paquola, C, et al. 2021. eLife, 10:e70119
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. A multimodal surface matching (MSM) surface registration pipeline to bridge atlases across the MNI and the Freesurfer/Human Connectome Project Worlds. OHBM Annual Meeting (virtual).
+        url: https://bigbrainwarp.readthedocs.io/en/latest/pages/citing.html
 
 - from: onavg
   to: fsLR

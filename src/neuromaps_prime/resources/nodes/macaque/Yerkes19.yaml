@@ -1,9 +1,13 @@
 Yerkes19:
   species: macaque
-  description: Yerkes19 Macaque Atlas. 10k surfaces + 32k sphere from Van Essen (2012), 32k sphere, midthickness, white, pial from RheMAPSurf.
+  description: Yerkes19 Macaque Atlas. Includes 10k and 32k surfaces, with 32k midthickness, white, and pial surfaces distributed by RheMAP-Surf.
   references:
-    - citation: Van Essen, DC, et al. 2012. Cerebral Cortex, 22(10):2227–2240 (10k surfaces)
-      doi: 10.1093/cercor/bhr290
+    - citation: Donahue, CJ, et al. 2016. Journal of Neuroscience, 36(25):6758–6770.
+      doi: 10.1523/JNEUROSCI.0493-16.2016
+    - citation: Donahue, CJ, et al. 2018. Proceedings of the National Academy of Sciences, 115(22):E5183–E5192.
+      doi: 10.1073/pnas.1721653115
+    - citation: 'BALSA: Macaque Cortical Parcellations and Yerkes19 MRI-based Atlas.'
+      url: https://balsa.wustl.edu/reference/show/976nz
     - citation: 'RheMAP-Surf resources: macaque template surfaces, cortical maps, and spherical registrations.'
       url: https://github.com/zhouzx-UCAS/RheMAP-Surf-resources/commit/8123c52df7cf6e0c83f50f17b1c8fbe305b53ba6
   surfaces:
