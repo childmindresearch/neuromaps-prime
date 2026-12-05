@@ -148,67 +148,67 @@ fsLR:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/61e7053c53349e06925fa79c
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/61e7054a95a0300698ed257c
           references:
-            - citation: Xu, T, et al. 2020. NeuroImage, 221:117346
+            - citation: Xu, T, et al. 2020. NeuroImage, 223:117346
               doi: 10.1016/j.neuroimage.2020.117346
         FChomology:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/61e7055b53349e06925fa808
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/61e7056b95a0300698ed25bb
           references:
-            - citation: Xu, T, et al. 2020. NeuroImage, 221:117346
+            - citation: Xu, T, et al. 2020. NeuroImage, 223:117346
               doi: 10.1016/j.neuroimage.2020.117346
         SAaxis:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/61e06d4ac99ebd0254018176
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/61e06d3c466d150209d58122
           references:
-            - citation: Sydnor, VJ, et al. 2021. Neuron, 109(15):2499–2517.e9
+            - citation: Sydnor, VJ, et al. 2021. Neuron, 109(18):2820–2846
               doi: 10.1016/j.neuron.2021.06.016
         fcgradient01:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c22687f3ce9401fa24dc77
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c2267df3ce94020124c6f6
           references:
-            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(45):12574–12579
+            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(44):12574–12579
               doi: 10.1073/pnas.1608282113
         fcgradient02:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c226f918f70b020ba7caac
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c226ee18f70b020aa7a77e
           references:
-            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(45):12574–12579
+            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(44):12574–12579
               doi: 10.1073/pnas.1608282113
         fcgradient03:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c226b5da0ff201fd393ea0
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c226bf18f70b020ba7c982
           references:
-            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(45):12574–12579
+            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(44):12574–12579
               doi: 10.1073/pnas.1608282113
         fcgradient04:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c226c918f70b0205a7bbab
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c226d318f70b020aa7a744
           references:
-            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(45):12574–12579
+            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(44):12574–12579
               doi: 10.1073/pnas.1608282113
         fcgradient05:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c2270cda0ff201f8397977
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c22702f3ce94020124c985
           references:
-            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(45):12574–12579
+            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(44):12574–12579
               doi: 10.1073/pnas.1608282113
         fcgradient06:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c22690f3ce9401ee24eae3
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c2269bf3ce94020124c79f
           references:
-            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(45):12574–12579
+            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(44):12574–12579
               doi: 10.1073/pnas.1608282113
         fcgradient07:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c226a2da0ff201f3396029
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c226adf3ce9401ee24eaec
           references:
-            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(45):12574–12579
+            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(44):12574–12579
               doi: 10.1073/pnas.1608282113
         fcgradient08:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c2271e18f70b020aa7a82c
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c22715da0ff201f2393840
           references:
-            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(45):12574–12579
+            - citation: Margulies, DS, et al. 2016. Proceedings of the National Academy of Sciences, 113(44):12574–12579
               doi: 10.1073/pnas.1608282113
         MM:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/6130fe1c4e5ee50219291a2a
@@ -270,10 +270,10 @@ fsLR:
         devexp:
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/6130ff0d4e5ee50219291d77
           references:
-            - citation: Hill, J, et al. 2010. Proceedings of the National Academy of Sciences, 107(44):18635–18640
+            - citation: Hill, J, et al. 2010. Proceedings of the National Academy of Sciences, 107(29):13135–13140
               doi: 10.1073/pnas.1001229107
         evoexp:
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/6130ff02ab8bca0212ee54f8
           references:
-            - citation: Hill, J, et al. 2010. Proceedings of the National Academy of Sciences, 107(44):18635–18640
+            - citation: Hill, J, et al. 2010. Proceedings of the National Academy of Sciences, 107(29):13135–13140
               doi: 10.1073/pnas.1001229107
