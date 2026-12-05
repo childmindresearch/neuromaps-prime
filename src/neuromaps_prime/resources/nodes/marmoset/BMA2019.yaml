@@ -1,0 +1,14 @@
+BMA2019:
+  species: marmoset
+  description: Brain/MINDS Marmoset Brain Atlas 2019
+  references:
+  - citation: Woodward, A., et al. Brain/MINDS 3D Marmoset Reference Brain Atlas 2019.
+    doi: 10.24475/bma.4520
+  surfaces:
+    167k:
+      sphere:
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.BMA2019.sphere.surf.gii
+        right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/rh.BMA2019.sphere.surf.gii
+      midthickness:
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.BMA2019.mid.surf.gii
+        right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/rh.BMA2019.mid.surf.gii
