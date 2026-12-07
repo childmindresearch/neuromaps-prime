@@ -2,7 +2,7 @@ BMA2:
   species: marmoset
   description: Brain/MINDS Marmoset Brain Atlas 2.0
   references:
-  - citation: Gong, R., et al. (2026). Scientific Data, 13, 274.
+  - citation: Gong, R., et al. (2026). Scientific Data, 13(1), 274.
     doi: 10.1038/s41597-026-06601-z
   surfaces:
     167k:
@@ -23,7 +23,7 @@ BMA2:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc856f651d2a7547f790a
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc855b7a21027376bd970
           references:
-          - citation: Gong, R, et al. 2026. Scientific Data. 13:274.
+          - citation: Gong, R., et al. (2026). Scientific Data, 13(1), 274.
             doi: 10.1038/s41597-026-06601-z
   volumes:
     100um:
@@ -33,10 +33,10 @@ BMA2:
         PC_BMA2:
           uri: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc80ba29cb842c37f793e
           references:
-          - citation: Gong, R, et al. 2026. Scientific Data. 13:274.
+          - citation: Gong, R., et al. (2026). Scientific Data, 13(1), 274.
             doi: 10.1038/s41597-026-06601-z
         MM:
           uri: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc7ee1870d90a3cc3d9bd
           references:
-          - citation: Gong, R, et al. 2026. Scientific Data. 13:274.
+          - citation: Gong, R., et al. (2026). Scientific Data, 13(1), 274.
             doi: 10.1038/s41597-026-06601-z
