@@ -190,7 +190,7 @@ def alexander_bloch(
             elements implied by the surface or parcellation.
 
     References:
-        Alexander-Bloch et al. (2018). NeuroImage, 178, 540–551.
+        Alexander-Bloch et al. (2018). NeuroImage, 178, 540-551.
         https://doi.org/10.1016/j.neuroimage.2018.05.070
     """
     return _spin_permute(
