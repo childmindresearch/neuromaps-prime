@@ -53,7 +53,12 @@ REQUIRED_COLUMNS: Final = ("seed", "scope", "hemisphere", "mean_pearson_r")
 
 # Distinct marker shapes cycled across seeds (colour carries the primary
 # distinction; shape is a secondary cue that must read well filled and open).
-MARKER_SHAPES: Final = ("o", "s", "^", "D", "p", "h", "*", "v", "<", ">")
+MARKER_SHAPES: Final = (
+    # Built-in filled markers
+    *("o", "s", "^", "D", "p", "h", "*", "v", "<", ">", "8", "P", "X", "d", "H"),
+    # Custom stars as (points, style, angle)
+    *((3, 1, 0), (3, 1, 180), (4, 1, 0), (4, 1, 45), (6, 1, 0), (8, 1, 0)),
+)
 
 # Connecting lines are semi-transparent so overlapping series stay legible;
 # markers stay opaque so individual run values remain crisp.
@@ -138,7 +143,7 @@ def _run_labels(
     return labels
 
 
-def _get_marker_map(seeds: list[str]) -> dict[str, str]:
+def _get_marker_map(seeds: list[str]) -> dict[str, str | tuple[int, int, int]]:
     """Return a distinct marker shape for each seed, cycling if shapes run out."""
     return {
         seed: MARKER_SHAPES[index % len(MARKER_SHAPES)]
@@ -154,11 +159,15 @@ def _get_color_map(seeds: list[str]) -> dict[str, str]:
 
 
 def _legend_handles(
-    seeds: list[str], marker_map: dict[str, str], color_map: dict[str, str]
+    seeds: list[str],
+    marker_map: dict[str, str | tuple[int, int, int]],
+    color_map: dict[str, str],
 ) -> list[Line2D]:
     """Build the panel legend: a fill-convention key plus one entry per seed."""
 
-    def entry(label: str, marker: str, facecolor: str, edgecolor: str) -> Line2D:
+    def entry(
+        label: str, marker: str | tuple[int, int, int], facecolor: str, edgecolor: str
+    ) -> Line2D:
         """One zero-length line styled as a legend marker."""
         return Line2D(
             [0],
@@ -216,7 +225,7 @@ def _plot_scope_panel(
     seeds: list[str],
     timestamps: list[datetime],
     labels: list[str],
-    marker_map: dict[str, str],
+    marker_map: dict[str, str | tuple[int, int, int]],
     color_map: dict[str, str],
 ) -> None:
     """Populate one scope panel: one line-pair per seed across the runs."""
