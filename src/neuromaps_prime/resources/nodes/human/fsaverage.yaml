@@ -1,6 +1,8 @@
 # Surfaces sourced from neuromaps OSF
 # (https://osf.io/4mw3a)
 # Annotations are direct URL
+# The midthickness surfaces are the vertex-wise average of the white and pial
+# surfaces (wb_command -surface-average), as the HCP pipelines make them.
 fsaverage:
   species: human
   description: fsaverage Human Template
@@ -18,6 +20,9 @@ fsaverage:
       pial:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a15f3d1bfa98ff448cc75b5
         right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a15f3d1bfa98ff448cc75b6
+      midthickness:
+        left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f0188bde3e8d8baf8ade0
+        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f0188bde3e8d8baf8ade2
       inflated:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a15f3d1ae88a491b17ee845
         right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a15f3d19b96bc757282a455
@@ -42,6 +47,9 @@ fsaverage:
       pial:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a15f37801ad20570d7eeacd
         right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a15f3797a6372a22ecc762c
+      midthickness:
+        left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f018a8acf3c46bdeb8e22
+        right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f01882ffed26bb94f3c98
       inflated:
         left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a15f3799b96bc757282a3f5
         right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a15f37800e86708937eea31
