@@ -8,6 +8,7 @@ fsaverage:
   description: fsaverage Human Template
   references:
   - citation: Fischl, B, et al. 1999. Human Brain Mapping, 8(4):272–284
+    doi: '10.1002/(SICI)1097-0193(1999)8:4<272::AID-HBM10>3.0.CO;2-4'
     url: https://pubmed.ncbi.nlm.nih.gov/10619420/
   surfaces:
     10k:
@@ -31,7 +32,7 @@ fsaverage:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c2290118f70b01fca797eb
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c228f5f3ce9401fa24e521
           references:
-          - citation: Hawrylycz, MJ, et al. 2012. Nature, 489:391–399
+          - citation: Hawrylycz, MJ, et al. 2012. Nature, 489(7416):391–399
             doi: 10.1038/nature11405
           - citation: Markello, RD, et al. 2021. eLife, 10:e72129
             doi: 10.7554/eLife.72129

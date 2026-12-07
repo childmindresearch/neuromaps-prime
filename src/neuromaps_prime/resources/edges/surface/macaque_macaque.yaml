@@ -646,9 +646,9 @@
       references:
       - citation: 'BALSA: Macaque Cortical Parcellations and Yerkes19 MRI-based Atlas.'
         url: https://balsa.wustl.edu/reference/show/976nz
-      - citation: Donahue, C. J., et al. 2016. Journal of Neuroscience.
+      - citation: Donahue, C. J., et al. 2016. Journal of Neuroscience, 36(25):6758–6770.
         doi: 10.1523/JNEUROSCI.0493-16.2016
-      - citation: Donahue, C. J., et al. 2018. PNAS.
+      - citation: Donahue, C. J., et al. 2018. PNAS, 115(22):E5183–E5192.
         doi: 10.1073/pnas.1721653115
       - citation: 'RheMAP-Surf resources: macaque template surfaces, cortical maps, and spherical registrations.'
         url: https://github.com/zhouzx-UCAS/RheMAP-Surf-resources/commit/8123c52df7cf6e0c83f50f17b1c8fbe305b53ba6
@@ -664,9 +664,9 @@
       references:
       - citation: 'BALSA: Macaque Cortical Parcellations and Yerkes19 MRI-based Atlas.'
         url: https://balsa.wustl.edu/reference/show/976nz
-      - citation: Donahue, C. J., et al. 2016. Journal of Neuroscience.
+      - citation: Donahue, C. J., et al. 2016. Journal of Neuroscience, 36(25):6758–6770.
         doi: 10.1523/JNEUROSCI.0493-16.2016
-      - citation: Donahue, C. J., et al. 2018. PNAS.
+      - citation: Donahue, C. J., et al. 2018. PNAS, 115(22):E5183–E5192.
         doi: 10.1073/pnas.1721653115
       - citation: 'RheMAP-Surf resources: macaque template surfaces, cortical maps, and spherical registrations.'
         url: https://github.com/zhouzx-UCAS/RheMAP-Surf-resources/commit/8123c52df7cf6e0c83f50f17b1c8fbe305b53ba6

@@ -74,7 +74,8 @@ BigBrain:
           references:
           - citation: Paquola, C, et al. 2021. eLife, 10:e70119
             doi: 10.7554/eLife.70119
-          - citation: von Economo, C, Koskinas, GN. 1925. The Cytoarchitectonics of the Cerebral Cortex of the Adult Human.
+          - citation: von Economo, C, Koskinas, GN. 1925. Die Cytoarchitektonik der Hirnrinde des erwachsenen Menschen. Springer.
+            url: https://books.google.com/books?id=bjocvwEACAAJ
           - citation: Scholtens, LH, et al. 2018. An MRI Von Economo–Koskinas atlas. NeuroImage, 170:249–256.
             doi: 10.1016/j.neuroimage.2016.12.069
         PC_DKT:
