@@ -2,7 +2,7 @@ MEBRAINS:
   species: macaque
   description: MEBRAINS 1.0 Macaque Atlas
   references:
-  - citation: Balan, PF, et al. 2024. Imaging Neuroscience, 2:1–26
+  - citation: Balan, PF, et al. 2024. Imaging Neuroscience, 2:imag-2-00077.
     doi: 10.1162/imag_a_00077
   - citation: 'RheMAP-Surf resources: macaque template surfaces, cortical maps, and spherical registrations.'
     url: https://github.com/zhouzx-UCAS/RheMAP-Surf-resources/commit/8123c52df7cf6e0c83f50f17b1c8fbe305b53ba6
@@ -28,7 +28,8 @@ MEBRAINS:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a0f51ac406d0c8a912c30ff
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a0f51ab4572881301679a5b
           references:
-          - citation: Balan, PF, et al. 2024. Imaging Neuroscience, 2:1–26
+          - citation: Balan, PF, et al. 2024. Imaging Neuroscience, 2:imag-2-00077.
+            doi: 10.1162/imag_a_00077
         BM_RheMAPSurf:
           left: https://raw.githubusercontent.com/zhouzx-UCAS/RheMAP-Surf-resources/8123c52df7cf6e0c83f50f17b1c8fbe305b53ba6/surfaces/MEBRAINS/src-MEBRAINS_den-101k_hemi-L_cortexmask.shape.gii
           right: https://raw.githubusercontent.com/zhouzx-UCAS/RheMAP-Surf-resources/8123c52df7cf6e0c83f50f17b1c8fbe305b53ba6/surfaces/MEBRAINS/src-MEBRAINS_den-101k_hemi-R_cortexmask.shape.gii

@@ -5,7 +5,9 @@ BigBrain:
   species: human
   description: BigBrain Human Template - white surface from BigBrainWarp (2021)
   references:
-  - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+  - citation: Amunts, K, et al. 2013. Science, 340(6139):1472–1475.
+    doi: 10.1126/science.1235381
+  - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
     doi: 10.7554/eLife.70119
   surfaces:
     164k:
@@ -22,7 +24,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f2122a3963f2cf072a6e
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f212a7b4489ce507294d
           references:
-          - citation: Wagstyl, K, et al. 2020. PLoS Biology, 18(4):e3000678
+          - citation: Wagstyl, K, et al. 2020. PLOS Biology, 18(4):e3000678.
             doi: 10.1371/journal.pbio.3000678
           notes:
           - Laminar thickness (mm) of cortical layer I (the outermost layer). Vertex-wise distance between BigBrain layer surfaces 0 and 1.
@@ -30,7 +32,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f211a7b4489ce507294b
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f211a4a47e51723650b1
           references:
-          - citation: Wagstyl, K, et al. 2020. PLoS Biology, 18(4):e3000678
+          - citation: Wagstyl, K, et al. 2020. PLOS Biology, 18(4):e3000678.
             doi: 10.1371/journal.pbio.3000678
           notes:
           - Laminar thickness (mm) of cortical layer II. Vertex-wise distance between BigBrain layer surfaces 1 and 2.
@@ -38,7 +40,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f20e7a50c6ffd9072992
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f2118545adbcaf24058f
           references:
-          - citation: Wagstyl, K, et al. 2020. PLoS Biology, 18(4):e3000678
+          - citation: Wagstyl, K, et al. 2020. PLOS Biology, 18(4):e3000678.
             doi: 10.1371/journal.pbio.3000678
           notes:
           - Laminar thickness (mm) of cortical layer III. Vertex-wise distance between BigBrain layer surfaces 2 and 3.
@@ -46,7 +48,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f211bbf8a2634a987470
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f2125089d6c3d0240520
           references:
-          - citation: Wagstyl, K, et al. 2020. PLoS Biology, 18(4):e3000678
+          - citation: Wagstyl, K, et al. 2020. PLOS Biology, 18(4):e3000678.
             doi: 10.1371/journal.pbio.3000678
           notes:
           - Laminar thickness (mm) of cortical layer IV. Vertex-wise distance between BigBrain layer surfaces 3 and 4.
@@ -54,7 +56,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f2118fdcef2d5207293f
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f20d095b78616c364f81
           references:
-          - citation: Wagstyl, K, et al. 2020. PLoS Biology, 18(4):e3000678
+          - citation: Wagstyl, K, et al. 2020. PLOS Biology, 18(4):e3000678.
             doi: 10.1371/journal.pbio.3000678
           notes:
           - Laminar thickness (mm) of cortical layer V. Vertex-wise distance between BigBrain layer surfaces 4 and 5.
@@ -62,7 +64,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f21162ef0bc247365049
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad0f21195fd171b49364f9f
           references:
-          - citation: Wagstyl, K, et al. 2020. PLoS Biology, 18(4):e3000678
+          - citation: Wagstyl, K, et al. 2020. PLOS Biology, 18(4):e3000678.
             doi: 10.1371/journal.pbio.3000678
           notes:
           - Laminar thickness (mm) of cortical layer VI (the innermost layer). Vertex-wise distance between BigBrain layer surfaces 5 and 6.
@@ -70,16 +72,17 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad528c3a83c7a42fda2807c
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad528c31266cbf92c3df80e
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
-          - citation: von Economo, C, Koskinas, GN. 1925. The Cytoarchitectonics of the Cerebral Cortex of the Adult Human.
+          - citation: von Economo, C, Koskinas, GN. 1925. Die Cytoarchitektonik der Hirnrinde des erwachsenen Menschen. Springer.
+            url: https://books.google.com/books?id=bjocvwEACAAJ
           - citation: Scholtens, LH, et al. 2018. An MRI Von Economo–Koskinas atlas. NeuroImage, 170:249–256.
             doi: 10.1016/j.neuroimage.2016.12.069
         PC_DKT:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52ab67688db13fea27fc7
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52ab6e671bd7db249effb
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Klein, A, Tourville, J. 2012. 101 Labeled Brain Images and a Consistent Human Cortical Labeling Protocol. Frontiers in Neuroscience, 6:171.
             doi: 10.3389/fnins.2012.00171
@@ -87,7 +90,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad5287e3a2b162fd7a2809c
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad5287ea31bc4206ea6488e
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Fan, L, et al. 2016. The Human Brainnetome Atlas A New Brain Atlas Based on Connectional Architecture. Cerebral Cortex, 26(8):3508–3526.
             doi: 10.1093/cercor/bhw157
@@ -95,7 +98,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad528ad3a2b162fd7a280e2
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad528ad27f390e9f9c0e951
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Destrieux, C, et al. 2010. Automatic parcellation of human cortical gyri and sulci using standard anatomical nomenclature. NeuroImage, 53(1):1–15.
             doi: 10.1016/j.neuroimage.2010.06.010
@@ -105,7 +108,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d32f4aa49e8ab49f00a
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d4feca106f185626213
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -113,7 +116,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d40e226a8ef99a2806c
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d5158a8547f8e49f03d
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -121,7 +124,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d3398b84ff6eba28013
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d5579288335da6261f6
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -129,7 +132,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d3598b84ff6eba28015
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d5598b84ff6eba2802d
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -137,7 +140,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d37f04674c52aa2804c
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d59e226a8ef99a28075
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -145,7 +148,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d3b58a8547f8e49f019
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d5c58a8547f8e49f04c
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -153,7 +156,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d3e7fb85691c66261ae
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d6058a8547f8e49f04e
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -161,7 +164,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d4af4aa49e8ab49f016
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d60f04674c52aa280b4
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -169,7 +172,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d449cebfeeb616261f0
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d637fb85691c66261da
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -177,7 +180,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d4679288335da6261e0
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d6558a8547f8e49f056
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -185,7 +188,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d4b79288335da6261e2
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d6aeca106f185626229
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -193,7 +196,7 @@ BigBrain:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d4ff4aa49e8ab49f01b
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad52d6a58a8547f8e49f05f
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           - citation: Schaefer, A, et al. 2018. Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI. Cerebral Cortex, 28(9):3095–3114.
             doi: 10.1093/cercor/bhx179
@@ -208,7 +211,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad501f1e77083d42d6261da
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad501dee77083d42d6261ba
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           notes:
           - Curvature.
@@ -216,7 +219,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad501f332685bc92a49efa4
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad501f12ae2968daa626166
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           notes:
           - Sulcal Depth.
@@ -224,7 +227,7 @@ BigBrain:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6b1086a69d5c9b8ec38631f5
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6b1086a69d5c9b8ec38631f3
           references:
-          - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+          - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
             doi: 10.7554/eLife.70119
           notes:
           - Medial Wall.

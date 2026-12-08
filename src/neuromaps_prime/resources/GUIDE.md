@@ -112,8 +112,8 @@ nodes:
       species: macaque
       description: BigMac postmortem macaque brain (ex vivo MRI)
       references:
-        - citation: Howard AFD, et al. 2023. eLife.
-          doi: 10.7554/eLife.84680
+        - citation: Howard, AFD, et al. 2023. Nature Communications, 14(1):4320.
+          doi: 10.1038/s41467-023-39916-1
       volumes:
         <RES>:
           MGE: ROOT/MGE/data/struct_brain.nii.gz

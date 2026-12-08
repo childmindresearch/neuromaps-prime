@@ -11,7 +11,7 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a1700c56d01f8af2c829920
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a1700c6346bfaa8ef809d16
       references:
-      - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
+      - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
         doi: 10.1038/s41592-022-01625-w
 
 - from: CIVET
@@ -27,7 +27,7 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a17033788c420c552cc6f0e
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a170336a9eebf8f0f82902d
       references:
-      - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
+      - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
         doi: 10.1038/s41592-022-01625-w
 
 - from: fsLR
@@ -51,7 +51,7 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa748f16d3ade3a132ea
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa75aeca6ab0b4384b09
       references:
-      - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
+      - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
         doi: 10.1038/s41592-022-01625-w
 
 - from: BigBrain
@@ -63,8 +63,10 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f9dad4fcc581e169feb
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f9d556a3a330f86337f
       references:
-      - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+      - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. An MSM surface registration pipeline to bridge atlases across the MNI and the FS/HCP worlds. OHBM Annual Meeting (virtual), abstract 1888.
+        url: https://humanbrainmapping.org/files/2020/OHBM_2020_Virtual_Abstracts_2.pdf#page=118
 
 - from: fsLR
   to: BigBrain
@@ -75,8 +77,10 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4eb99643d4cf1ca626324
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4eb90c3d3b8bf7549f097
       references:
-      - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+      - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. An MSM surface registration pipeline to bridge atlases across the MNI and the FS/HCP worlds. OHBM Annual Meeting (virtual), abstract 1888.
+        url: https://humanbrainmapping.org/files/2020/OHBM_2020_Virtual_Abstracts_2.pdf#page=118
 
 - from: BigBrain
   to: fsaverage
@@ -87,8 +91,10 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f853afc9ba6d6e48a1f
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f85556a3a330f863361
       references:
-      - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+      - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. An MSM surface registration pipeline to bridge atlases across the MNI and the FS/HCP worlds. OHBM Annual Meeting (virtual), abstract 1888.
+        url: https://humanbrainmapping.org/files/2020/OHBM_2020_Virtual_Abstracts_2.pdf#page=118
 
 - from: fsaverage
   to: BigBrain
@@ -99,8 +105,10 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4f1033503bea52aa6494d
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4f1b1fac77ceb0f49f01e
       references:
-      - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+      - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. An MSM surface registration pipeline to bridge atlases across the MNI and the FS/HCP worlds. OHBM Annual Meeting (virtual), abstract 1888.
+        url: https://humanbrainmapping.org/files/2020/OHBM_2020_Virtual_Abstracts_2.pdf#page=118
 
 - from: onavg
   to: fsLR
@@ -115,7 +123,7 @@
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad6570f21374266df323943
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad6570f750ea5affb3238b2
       references:
-      - citation: Feilong, M, et al. 2024. Nat Methods 21, 1736–1742
+      - citation: Feilong, M, et al. 2024. Nature Methods, 21(9):1736–1742.
         doi: 10.1038/s41592-024-02346-y
       notes:
       - 'files downloaded from TemplateFlow: https://github.com/templateflow/tpl-onavg'

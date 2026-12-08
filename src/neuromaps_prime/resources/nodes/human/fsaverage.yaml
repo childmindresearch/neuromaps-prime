@@ -7,7 +7,8 @@ fsaverage:
   species: human
   description: fsaverage Human Template
   references:
-  - citation: Fischl, B, et al. 1999. Human Brain Mapping, 8(4):272–284
+  - citation: Fischl, B, et al. 1999. Human Brain Mapping, 8(4):272–284.
+    doi: '10.1002/(SICI)1097-0193(1999)8:4<272::AID-HBM10>3.0.CO;2-4'
     url: https://pubmed.ncbi.nlm.nih.gov/10619420/
   surfaces:
     10k:
@@ -31,9 +32,9 @@ fsaverage:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c2290118f70b01fca797eb
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c228f5f3ce9401fa24e521
           references:
-          - citation: Hawrylycz, MJ, et al. 2012. Nature, 489:391–399
+          - citation: Hawrylycz, MJ, et al. 2012. Nature, 489(7416):391–399.
             doi: 10.1038/nature11405
-          - citation: Markello, RD, et al. 2021. eLife, 10:e72129
+          - citation: Markello, RD, et al. 2021. eLife, 10:e72129.
             doi: 10.7554/eLife.72129
           notes:
           - from Abagen
@@ -58,35 +59,35 @@ fsaverage:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638543b0723a11190518c8a6
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638543a2c86e2818da88f993
           references:
-          - citation: Beliveau, V, et al. 2017. Journal of Neuroscience, 37(1):120–128
+          - citation: Beliveau, V, et al. 2017. The Journal of Neuroscience, 37(1):120–128.
             doi: 10.1523/JNEUROSCI.2830-16.2016
         RM_cimbi36:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638543bf228a5a18987bc2c1
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638543cdc86e2818da88f9e7
           references:
-          - citation: Beliveau, V, et al. 2017. Journal of Neuroscience, 37(1):120–128
+          - citation: Beliveau, V, et al. 2017. The Journal of Neuroscience, 37(1):120–128.
             doi: 10.1523/JNEUROSCI.2830-16.2016
         RM_cumi101:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638543ea1daa6b183975935a
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638543dbc86e2818d988f7ea
           references:
-          - citation: Beliveau, V, et al. 2017. Journal of Neuroscience, 37(1):120–128
+          - citation: Beliveau, V, et al. 2017. The Journal of Neuroscience, 37(1):120–128.
             doi: 10.1523/JNEUROSCI.2830-16.2016
         RM_dasb:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/63854394228a5a18987bc26e
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/63854385c86e2818da88f94b
           references:
-          - citation: Beliveau, V, et al. 2017. Journal of Neuroscience, 37(1):120–128
+          - citation: Beliveau, V, et al. 2017. The Journal of Neuroscience, 37(1):120–128.
             doi: 10.1523/JNEUROSCI.2830-16.2016
         RM_sb207145:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638542c2c86e2818d588f461
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638542b2a98e5f1ac2103866
           references:
-          - citation: Beliveau, V, et al. 2017. Journal of Neuroscience, 37(1):120–128
+          - citation: Beliveau, V, et al. 2017. The Journal of Neuroscience, 37(1):120–128.
             doi: 10.1523/JNEUROSCI.2830-16.2016
         RM_norgaard_flumazenil:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/638553fe228a5a18d67bcac8
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/6385540d228a5a18d67bcadd
           references:
-          - citation: Nørgaard, M, et al. 2021. NeuroImage, 232:117878
+          - citation: Nørgaard, M, et al. 2021. NeuroImage, 232:117878.
             doi: 10.1016/j.neuroimage.2021.117878
