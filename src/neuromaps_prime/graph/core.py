@@ -599,21 +599,24 @@ class NeuromapsGraph(nx.MultiDiGraph):
         add_edge: bool = True,
         metadata_path: Path | None = None,
         provider: str | None = None,
+        mapping_method: Literal["auto", "ribbon", "nearest_vertex"] = "auto",
+        distance_mm: float | None = None,
     ) -> TransformResult:
-        """Project a volume to surface then resample to target_space.
+        """Resample a GIFTI to the target surface and map it into a volume.
 
         Args:
             transformer_type: ``'metric'`` or ``'label'``.
-            input_file: NIfTI volume in source_space.
-            ref_volume: Reference volume space to transform to.
+            input_file: GIFTI metric or label in source_space.
+            ref_volume: NIfTI defining the output voxel grid, in the same
+                physical coordinate system as the target surface.
             source_space: Source brain template space.
             target_space: Target brain template space.
             hemisphere: ``'left'`` or ``'right'``.
-            output_file_path: Path for the final resampled GIFTI output.
-            source_density: Source surface density. Highest available used
+            output_file_path: Path for the mapped NIfTI output.
+            source_density: Source surface density. Estimated from the input
                 when ``None``.
-            target_density: Target surface density. Highest available used
-                when ``None``.
+            target_density: Defaults to source density in the same space or
+                the highest available density in a different space.
             area_resource: Surface type for area correction
                 (default ``'midthickness'``).
             resampling_method: Method used for metric resampling.
@@ -623,6 +626,9 @@ class NeuromapsGraph(nx.MultiDiGraph):
                 inferred from the file extension (``.md`` or ``.json``).
             provider: Optional provider name. Falls back to the first
                 registered provider when ``None``.
+            mapping_method: Select ribbon mapping or nearest-vertex mapping.
+                Auto prefers ribbon when white and pial are both registered.
+            distance_mm: Maximum distance in mm. Required for nearest-vertex mapping.
 
         Returns:
             :class:`~neuromaps_prime.graph.models.TransformResult` containing
@@ -643,6 +649,8 @@ class NeuromapsGraph(nx.MultiDiGraph):
             resampling_method=resampling_method,
             add_edge=add_edge,
             provider=provider,
+            mapping_method=mapping_method,
+            distance_mm=distance_mm,
         )
 
         # Print metadata summary if verbose
@@ -727,8 +735,9 @@ class NeuromapsGraph(nx.MultiDiGraph):
         add_edge: bool = True,
         metadata_path: Path | None = None,
         provider: str | None = None,
+        mapping_method: Literal["auto", "ribbon", "midthickness"] = "auto",
     ) -> TransformResult:
-        """Project a volume to surface then resample to target_space.
+        """Project a volume to a surface and resample if the target space differs.
 
         Args:
             transformer_type: ``'metric'`` or ``'label'``.
@@ -737,10 +746,13 @@ class NeuromapsGraph(nx.MultiDiGraph):
             target_space: Target brain template space.
             hemisphere: ``'left'`` or ``'right'``.
             output_file_path: Path for the final resampled GIFTI output.
-            source_density: Source surface density. Highest available used
-                when ``None``.
-            target_density: Target surface density. Highest available used
-                when ``None``.
+            source_density: Density of the surface used for projection. If
+                omitted, use the highest available density unless a same-space
+                target_density is specified.
+            target_density: Density of the output surface. Within one space,
+                either density parameter selects the projection mesh. If both
+                are given, they must match. Across spaces, defaults to the
+                highest available density in the target space.
             area_resource: Surface type for area correction
                 (default ``'midthickness'``).
             add_edge: Whether to register composed transforms.
@@ -748,6 +760,10 @@ class NeuromapsGraph(nx.MultiDiGraph):
                 inferred from the file extension (``.md`` or ``.json``).
             provider: Optional provider name. Falls back to the first
                 registered provider when ``None``.
+            mapping_method: Select ribbon mapping or midthickness sampling.
+                Auto prefers ribbon when white and pial are both registered.
+                Midthickness sampling uses trilinear interpolation for metrics
+                and the enclosing voxel for labels.
 
         Returns:
             :class:`~neuromaps_prime.graph.models.TransformResult` containing
@@ -766,6 +782,7 @@ class NeuromapsGraph(nx.MultiDiGraph):
             area_resource=area_resource,
             add_edge=add_edge,
             provider=provider,
+            mapping_method=mapping_method,
         )
 
         # Print metadata summary if verbose

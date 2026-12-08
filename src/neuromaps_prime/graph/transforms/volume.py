@@ -6,6 +6,7 @@ pipeline. All resource lookups go through GraphCache directly.
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING, Any, Literal
 
 from niwrap import workbench
@@ -29,6 +30,8 @@ from neuromaps_prime.transforms.volume import (
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+_logger = logging.getLogger(__name__)
 
 
 class VolumeTransformOps(BaseModel):
@@ -164,12 +167,13 @@ class VolumeTransformOps(BaseModel):
         *,
         add_edge: bool = True,
         provider: str | None = None,
+        mapping_method: Literal["auto", "ribbon", "midthickness"] = "auto",
     ) -> TransformResult:
-        """Project a volume into surface space then resample to target_space.
+        """Project a volume in the source space onto a surface.
 
-        Two-stage pipeline:
-          1. Project volume → surface (ribbon-constrained mapping).
-          2. Surface → surface resampling via :class:`SurfaceTransformOps`.
+        The projection runs on a mesh in the source volume's space. If the
+        target space differs, a separate surface-to-surface transformation
+        resamples the resulting GIFTI onto the target mesh.
 
         Args:
             transformer_type: ``'metric'`` or ``'label'``.
@@ -178,12 +182,17 @@ class VolumeTransformOps(BaseModel):
             target_space: Target brain template space name.
             hemisphere: ``'left'`` or ``'right'``.
             output_file_path: Path for the final resampled GIFTI output.
-            source_density: Source surface density. Highest available used
-                when ``None``.
-            target_density: Target surface density. Highest available used
-                when ``None``.
+            source_density: Density of the surface used for projection. If
+                omitted, use the highest available density unless a same-space
+                target_density is specified.
+            target_density: Density of the output surface. Within one space,
+                either density parameter selects the projection mesh. If both
+                are given, they must match. Across spaces, defaults to the
+                highest available density in the target space.
             area_resource: Surface type used for area correction
                 (default ``'midthickness'``).
+            mapping_method: Select ribbon mapping or midthickness sampling.
+                Auto uses ribbon when both boundary surfaces are registered.
             add_edge: Whether to register composed transforms as graph edges.
             provider: Optional provider name. Falls back to the first
                 registered provider when ``None``.
@@ -194,8 +203,9 @@ class VolumeTransformOps(BaseModel):
 
         Raises:
             FileNotFoundError: If input_file does not exist.
-            ValueError: If transformer_type is invalid or required surface
-                resources are missing.
+            ValueError: If the input is not a NIfTI, the transform or mapping
+                method is invalid, same-space densities differ, or a required
+                transform or surface resource is missing.
         """
         if transformer_type not in ("metric", "label"):
             raise ValueError(
@@ -205,6 +215,15 @@ class VolumeTransformOps(BaseModel):
 
         self.utils.validate_spaces(source_space, target_space)
         validate_volume_file(input_file)
+
+        project_only = source_space == target_space
+        if project_only and target_density is not None:
+            if source_density not in (None, target_density):
+                raise ValueError(
+                    "source_density and target_density must match "
+                    "for same-space projection."
+                )
+            source_density = target_density
 
         source_density = source_density or self.utils.find_highest_density(
             space=source_space
@@ -217,7 +236,18 @@ class VolumeTransformOps(BaseModel):
             source_density=source_density,
             hemisphere=hemisphere,
             area_resource=area_resource,
+            mapping_method=mapping_method,
+            output_file_path=output_file_path if project_only else None,
         )
+
+        if project_only:
+            return TransformResult(
+                output_path=projected,
+                metadata=TransformMetadata(
+                    transforms=[],
+                    spaces=self.utils.collect_space_metadata([source_space]),
+                ),
+            )
 
         return self.surface_ops.transform_surface(
             transformer_type=transformer_type,
@@ -245,8 +275,10 @@ class VolumeTransformOps(BaseModel):
         source_density: str,
         hemisphere: Literal["left", "right"],
         area_resource: str,
+        mapping_method: Literal["auto", "ribbon", "midthickness"],
+        output_file_path: str | None,
     ) -> Path:
-        """Ribbon-constrained projection of input_file onto the surface.
+        """Project input_file using ribbon mapping or midthickness sampling.
 
         Args:
             transformer_type: ``'metric'`` or ``'label'`` — selects the
@@ -256,38 +288,71 @@ class VolumeTransformOps(BaseModel):
             source_space: Brain template space of the volume.
             source_density: Surface mesh density to use for projection.
             hemisphere: ``'left'`` or ``'right'``.
-            area_resource: Primary surface type for projection mapping.
+            area_resource: Primary surface type for ribbon mapping.
+            mapping_method: How to select the projection method.
+            output_file_path: Requested output for a same-space projection.
 
         Returns:
             Path to the projected GIFTI surface file.
 
         Raises:
-            ValueError: If any required surface atlas is missing.
+            ValueError: If the mapping method is invalid or a required surface
+                atlas is missing.
         """
+        if mapping_method not in ("auto", "ribbon", "midthickness"):
+            raise ValueError(
+                f"Invalid volume-to-surface mapping method: {mapping_method!r}"
+            )
+
+        fallback = "trilinear" if transformer_type == "metric" else "enclosing voxel"
+        ribbon = None
+        if mapping_method != "midthickness":
+            white = self.cache.get_surface_atlas(
+                source_space, source_density, hemisphere, "white"
+            )
+            pial = self.cache.get_surface_atlas(
+                source_space, source_density, hemisphere, "pial"
+            )
+            if white is not None and pial is not None:
+                ribbon = {"white": white.fetch(), "pial": pial.fetch()}
+            elif mapping_method == "ribbon":
+                raise ValueError(
+                    f"Ribbon mapping requires white and pial surfaces for "
+                    f"{source_space!r} ({source_density}, {hemisphere})."
+                )
+            else:
+                _logger.warning(
+                    "White and pial surfaces are not both registered for %s (%s, %s). "
+                    "Falling back to %s volume-to-surface mapping on midthickness.",
+                    source_space,
+                    source_density,
+                    hemisphere,
+                    fallback,
+                )
+
         source_surface = self.cache.require_surface_atlas(
             space=source_space,
             density=source_density,
             hemisphere=hemisphere,
-            resource_type=area_resource,
+            resource_type=area_resource if ribbon is not None else "midthickness",
         ).fetch()
-
-        ribbon = {
-            surf_type: self.cache.require_surface_atlas(
-                space=source_space,
-                density=source_density,
-                hemisphere=hemisphere,
-                resource_type=surf_type,
-            ).fetch()
-            for surf_type in ("white", "pial")
-        }
+        _logger.info(
+            "Volume-to-surface mapping in %s (%s, %s): %s.",
+            source_space,
+            source_density,
+            hemisphere,
+            "ribbon-constrained" if ribbon is not None else fallback,
+        )
 
         if transformer_type == "metric":
             metric_ribbon_surfs = (
                 workbench.volume_to_surface_mapping_ribbon_constrained(
                     inner_surf=ribbon["white"], outer_surf=ribbon["pial"]
                 )
+                if ribbon is not None
+                else None
             )
-            out_fpath = (
+            out_fpath = output_file_path or (
                 f"src-{source_space}_"
                 f"den-{source_density}_"
                 f"hemi-{hemisphere}_"
@@ -303,8 +368,10 @@ class VolumeTransformOps(BaseModel):
             workbench.volume_label_to_surface_mapping_ribbon_constrained(
                 inner_surf=ribbon["white"], outer_surf=ribbon["pial"]
             )
+            if ribbon is not None
+            else None
         )
-        out_fpath = (
+        out_fpath = output_file_path or (
             f"src-{source_space}_"
             f"den-{source_density}_"
             f"hemi-{hemisphere}_"
