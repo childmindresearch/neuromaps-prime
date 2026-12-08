@@ -2,7 +2,7 @@
 
 Implements the spatial-autocorrelation-preserving surrogacy method from
 
-    Burt, J. B., et al. (2018). *Nature Neuroscience*, 21(9):1251-1259.
+    Burt et al. (2018). Nature Neuroscience, 21(9):1251-1259.
     https://doi.org/10.1038/s41593-018-0195-0
 
 The core idea is to generate surrogate cortical maps that preserve the
