@@ -1,14 +1,17 @@
 BMA2:
   species: marmoset
-  description: Brain/MINDS Marmoset Brain Atlas 2.0 (BMA 2.0)
+  description: Brain/MINDS Marmoset Brain Atlas 2.0
   references:
-  - citation: Gong, R, et al. 2026. Scientific Data. 13:274.
+  - citation: Gong, R., et al. (2026). Scientific Data, 13(1), 274.
     doi: 10.1038/s41597-026-06601-z
   surfaces:
     167k:
+      sphere:
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.BMA2.0.sphere.surf.gii
+        right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/rh.BMA2.0.sphere.surf.gii
       midthickness:
-        left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc7b6f9dc58f1076bd90d
-        right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc7b2efacd1d4565571de
+        left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/lh.BMA2.0.mid.surf.gii
+        right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/surfaces/rh.BMA2.0.mid.surf.gii
       white:
         left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc7b6efacd1d4565571e7
         right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc7b443d3f47a65557227
@@ -20,7 +23,7 @@ BMA2:
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc856f651d2a7547f790a
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc855b7a21027376bd970
           references:
-          - citation: Gong, R, et al. 2026. Scientific Data. 13:274.
+          - citation: Gong, R., et al. (2026). Scientific Data, 13(1), 274.
             doi: 10.1038/s41597-026-06601-z
   volumes:
     100um:
@@ -30,10 +33,10 @@ BMA2:
         PC_BMA2:
           uri: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc80ba29cb842c37f793e
           references:
-          - citation: Gong, R, et al. 2026. Scientific Data. 13:274.
+          - citation: Gong, R., et al. (2026). Scientific Data, 13(1), 274.
             doi: 10.1038/s41597-026-06601-z
         MM:
           uri: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6afcc7ee1870d90a3cc3d9bd
           references:
-          - citation: Gong, R, et al. 2026. Scientific Data. 13:274.
+          - citation: Gong, R., et al. (2026). Scientific Data, 13(1), 274.
             doi: 10.1038/s41597-026-06601-z
