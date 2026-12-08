@@ -190,7 +190,7 @@ def alexander_bloch(
             elements implied by the surface or parcellation.
 
     References:
-        Alexander-Bloch et al. (2018). NeuroImage, 178, 540-551.
+        Alexander-Bloch et al. (2018). NeuroImage, 178:540-551.
         https://doi.org/10.1016/j.neuroimage.2018.05.070
     """
     return _spin_permute(
@@ -250,7 +250,7 @@ def vasa(
             surface or parcellation.
 
     References:
-        Váša et al. (2018). Cerebral Cortex, 28(1), 281-294.
+        Váša et al. (2018). Cerebral Cortex, 28(1):281-294.
         https://doi.org/10.1093/cercor/bhx249
     """
     return _spin_permute(
@@ -310,7 +310,7 @@ def hungarian(
             surface or parcellation.
 
     References:
-        Kuhn (1955). Naval Research Logistics Quarterly, 2(1-2), 83-97.
+        Kuhn (1955). Naval Research Logistics Quarterly, 2(1-2):83-97.
         https://doi.org/10.1002/nav.3800020109
     """
     return _spin_permute(
@@ -368,7 +368,8 @@ def baum(
             parcels implied by the parcellation.
 
     References:
-        Baum et al. (2020). PNAS, 117(1), 771-778.
+        Baum et al. (2020). Proceedings of the National Academy of Sciences,
+        117(1):771-778.
         https://doi.org/10.1073/pnas.1912034117
     """
     result = spin_parcels(
@@ -491,7 +492,7 @@ def burt2018(
         adopted.
 
     References:
-        Burt et al. (2018). Nature Neuroscience, 21(9), 1251-1259.
+        Burt et al. (2018). Nature Neuroscience, 21(9):1251-1259.
         https://doi.org/10.1038/s41593-018-0195-0
     """
     data_array = _resolve_data(data, {})
