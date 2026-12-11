@@ -1,0 +1,9 @@
+Cycle test results — origin: BMA2, hemisphere: right
+---------------------------------------------------------
+Transformation path      Hops   Pearson r     Max |delta|
+---------------------------------------------------------
+BMA2 -> BMA2019 -> BMA2     2    1.000000       1.562e-02
+BMA2 -> MBM -> BMA2         2    0.999994       7.245e+03
+---------------------------------------------------------
+Total cycles: 2
+Mean Pearson r: 0.999997

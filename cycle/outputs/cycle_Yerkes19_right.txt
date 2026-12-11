@@ -12,6 +12,8 @@ Yerkes19 -> D99 -> NMT2Asym -> D99 -> Yerkes19               4    0.999956      
 Yerkes19 -> NMT2Asym -> MEBRAINS -> NMT2Asym -> Yerkes19     4    0.999952       1.154e+04
 Yerkes19 -> fsLR -> Yerkes19                                 2    0.999949       1.159e+04
 Yerkes19 -> NMT2Asym -> D99 -> NMT2Asym -> Yerkes19          4    0.999944       1.160e+04
+Yerkes19 -> fsLR -> CIVET -> fsLR -> Yerkes19                4    0.999943       1.383e+04
+Yerkes19 -> fsLR -> fsaverage -> fsLR -> Yerkes19            4    0.999942       1.372e+04
 Yerkes19 -> D99 -> CIVETNMT -> D99 -> Yerkes19               4    0.999557       2.527e+04
 Yerkes19 -> CIVETNMT -> Yerkes19                             2    0.999501       1.554e+04
 Yerkes19 -> NMT2Sym -> D99 -> NMT2Sym -> Yerkes19            4    0.999434       1.835e+04
@@ -92,5 +94,5 @@ Yerkes19 -> NMT2Asym -> D99 -> CIVETNMT -> Yerkes19          4    0.983198      
 Yerkes19 -> CIVETNMT -> D99 -> NMT2Asym -> Yerkes19          4    0.982471       1.067e+05
 Yerkes19 -> D99 -> NMT2Asym -> Yerkes19                      3    0.981859       1.192e+05
 ------------------------------------------------------------------------------------------
-Total cycles: 89
-Mean Pearson r: 0.993028
+Total cycles: 91
+Mean Pearson r: 0.993180

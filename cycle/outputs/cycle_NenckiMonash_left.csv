@@ -1,0 +1,9 @@
+path,n_hops,pearson_r,max_abs_diff
+NenckiMonash -> Paxinos -> NenckiMonash,2,0.999943636786984,46523.703369140625
+NenckiMonash -> MBM -> NenckiMonash,2,0.9997704304387991,46073.248046875
+NenckiMonash -> BMA2 -> BMA2019 -> BMA2 -> NenckiMonash,4,0.9996966279585813,47608.015625
+NenckiMonash -> BMA2 -> NenckiMonash,2,0.9996966279582751,47608.015625
+NenckiMonash -> MBM -> BMA2 -> MBM -> NenckiMonash,4,0.9996624875724747,30892.796875
+NenckiMonash -> BMA2 -> MBM -> BMA2 -> NenckiMonash,4,0.9995127196863047,59624.3359375
+NenckiMonash -> BMA2 -> MBM -> NenckiMonash,3,0.9993126930697648,69344.67617797852
+NenckiMonash -> MBM -> BMA2 -> NenckiMonash,3,0.9986926294659598,72166.2138671875

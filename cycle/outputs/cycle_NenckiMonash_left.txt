@@ -1,0 +1,15 @@
+Cycle test results — origin: NenckiMonash, hemisphere: left
+-----------------------------------------------------------------------------------------
+Transformation path                                      Hops   Pearson r     Max |delta|
+-----------------------------------------------------------------------------------------
+NenckiMonash -> Paxinos -> NenckiMonash                     2    0.999944       4.652e+04
+NenckiMonash -> MBM -> NenckiMonash                         2    0.999770       4.607e+04
+NenckiMonash -> BMA2 -> BMA2019 -> BMA2 -> NenckiMonash     4    0.999697       4.761e+04
+NenckiMonash -> BMA2 -> NenckiMonash                        2    0.999697       4.761e+04
+NenckiMonash -> MBM -> BMA2 -> MBM -> NenckiMonash          4    0.999662       3.089e+04
+NenckiMonash -> BMA2 -> MBM -> BMA2 -> NenckiMonash         4    0.999513       5.962e+04
+NenckiMonash -> BMA2 -> MBM -> NenckiMonash                 3    0.999313       6.934e+04
+NenckiMonash -> MBM -> BMA2 -> NenckiMonash                 3    0.998693       7.217e+04
+-----------------------------------------------------------------------------------------
+Total cycles: 8
+Mean Pearson r: 0.999536

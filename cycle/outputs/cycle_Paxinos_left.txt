@@ -1,0 +1,10 @@
+Cycle test results — origin: Paxinos, hemisphere: left
+--------------------------------------------------------------------------------------------
+Transformation path                                         Hops   Pearson r     Max |delta|
+--------------------------------------------------------------------------------------------
+Paxinos -> NenckiMonash -> Paxinos                             2    0.999952       3.049e+04
+Paxinos -> NenckiMonash -> MBM -> NenckiMonash -> Paxinos      4    0.999760       4.411e+04
+Paxinos -> NenckiMonash -> BMA2 -> NenckiMonash -> Paxinos     4    0.999663       5.557e+04
+--------------------------------------------------------------------------------------------
+Total cycles: 3
+Mean Pearson r: 0.999792

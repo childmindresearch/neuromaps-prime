@@ -1,8 +1,10 @@
 Cycle test results — origin: NCBR, hemisphere: right
------------------------------------------------------------
-Transformation path        Hops   Pearson r     Max |delta|
------------------------------------------------------------
-NCBR -> fsaverage -> NCBR     2    0.998747       1.312e-02
------------------------------------------------------------
-Total cycles: 1
-Mean Pearson r: 0.998747
+---------------------------------------------------------------------------------
+Transformation path                              Hops   Pearson r     Max |delta|
+---------------------------------------------------------------------------------
+NCBR -> fsaverage -> NCBR                           2    0.998747       1.312e-02
+NCBR -> fsaverage -> fsLR -> fsaverage -> NCBR      4    0.998746       1.330e-02
+NCBR -> fsaverage -> CIVET -> fsaverage -> NCBR     4    0.998746       1.334e-02
+---------------------------------------------------------------------------------
+Total cycles: 3
+Mean Pearson r: 0.998746

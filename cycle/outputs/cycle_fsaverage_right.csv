@@ -1,2 +1,9 @@
 path,n_hops,pearson_r,max_abs_diff
+fsaverage -> fsLR -> fsaverage,2,0.9999977573187835,2695.2734375
+fsaverage -> CIVET -> fsaverage,2,0.9999976256504985,4339.22998046875
+fsaverage -> fsLR -> CIVET -> fsaverage,3,0.9999972214405617,4981.767333984375
+fsaverage -> CIVET -> fsLR -> fsaverage,3,0.9999970888535828,2756.4609375
+fsaverage -> CIVET -> fsLR -> CIVET -> fsaverage,4,0.9999965053073139,5049.275390625
+fsaverage -> fsLR -> CIVET -> fsLR -> fsaverage,4,0.9999964993830361,2777.4296875
+fsaverage -> fsLR -> Yerkes19 -> fsLR -> fsaverage,4,0.9999825622427505,16372.9609375
 fsaverage -> NCBR -> fsaverage,2,0.9983378566967978,26995.70703125
