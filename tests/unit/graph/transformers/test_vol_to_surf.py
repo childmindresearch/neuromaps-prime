@@ -27,8 +27,8 @@ class BasicParams(NamedTuple):
     target_space: str
     hemisphere: Literal["left", "right"]
     output_file_path: str
-    source_density: str
-    target_density: str
+    source_density: str | None
+    target_density: str | None
     transformer_type: Literal["label", "metric"]
 
 
@@ -74,9 +74,9 @@ class TestVolumeToSurfaceTransformer:
         """Create a side effect returning distinct atlases per resource type."""
 
         def fetch_surface_atlas_side_effect(
+            space: str,
             density: str,
             hemisphere: Literal["left", "right"],
-            space: str,
             resource_type: str,
         ) -> MagicMock:
             fname = f"hemi-{hemisphere}_den-{density}_space-{space}_{resource_type}"
@@ -123,6 +123,7 @@ class TestVolumeToSurfaceTransformer:
         basic_params: BasicParams,
         transformer_type: Literal["label", "metric"],
         tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Test successful volume-to-surface transformation."""
         basic_params = basic_params._replace(transformer_type=transformer_type)
@@ -130,10 +131,16 @@ class TestVolumeToSurfaceTransformer:
         projected_file = tmp_path / "projected.func.gii"
         projected_file.touch()
 
+        mock_transformer.volume_ops.cache.get_surface_atlas.side_effect = (
+            self.make_atlas_side_effect(tmp_path)
+        )
         mock_transformer.volume_ops.cache.require_surface_atlas.side_effect = (
             self.make_atlas_side_effect(tmp_path)
         )
-        with self.mock_projections(projected_file) as m:
+        with (
+            self.mock_projections(projected_file) as m,
+            caplog.at_level("INFO", logger="neuromaps_prime.graph.transforms.volume"),
+        ):
             mock_transformer.volume_ops.surface_ops.transform_surface.return_value = (
                 TransformResult(output_path=expected_output)
             )
@@ -144,7 +151,8 @@ class TestVolumeToSurfaceTransformer:
         mock_transformer.volume_ops.utils.validate_spaces.assert_called_once_with(
             basic_params.source_space, basic_params.target_space
         )
-        assert mock_transformer.volume_ops.cache.require_surface_atlas.call_count == 3
+        assert mock_transformer.volume_ops.cache.get_surface_atlas.call_count == 2
+        mock_transformer.volume_ops.cache.require_surface_atlas.assert_called_once()
         white = tmp_path / (
             f"hemi-{basic_params.hemisphere}_den-{basic_params.source_density}_"
             f"space-{basic_params.source_space}_white.surf.gii"
@@ -164,6 +172,7 @@ class TestVolumeToSurfaceTransformer:
             m.label_project.assert_called_once()
             m.metric_project.assert_not_called()
         mock_transformer.volume_ops.surface_ops.transform_surface.assert_called_once()
+        assert "ribbon-constrained." in caplog.text
         assert result == expected_output
 
     @pytest.mark.parametrize(
@@ -247,53 +256,93 @@ class TestVolumeToSurfaceTransformer:
             mock_transformer.volume_to_surface_transformer(**basic_params._asdict())
         mock_transformer.volume_ops.cache.require_surface_atlas.assert_called_once()
 
+    @pytest.mark.parametrize("transformer_type", ["metric", "label"])
     @pytest.mark.parametrize(
-        ("failing_call", "missing_surface"), [(2, "white"), (3, "pial")]
+        ("source_density", "target_density", "expected_density"),
+        [
+            ("10k", None, "10k"),
+            (None, "10k", "10k"),
+            ("10k", "10k", "10k"),
+            (None, None, "32k"),
+        ],
+        ids=["source-only", "target-only", "both-match", "default"],
     )
-    def test_no_ribbon_surface(
+    def test_same_space_midthickness_fallback(
         self,
         mock_transformer: NeuromapsGraph,
         basic_params: BasicParams,
-        failing_call: int,
-        missing_surface: str,
+        transformer_type: Literal["metric", "label"],
+        source_density: str | None,
+        target_density: str | None,
+        expected_density: str,
         tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """Test ValueError raised when white or pial ribbon surface not found."""
-        base_side_effect = self.make_atlas_side_effect(tmp_path)
-        call_count = 0
-
-        def side_effect_with_failure(
-            density: str,
-            hemisphere: Literal["left", "right"],
-            space: str,
-            resource_type: str,
-        ) -> MagicMock:
-            nonlocal call_count
-            call_count += 1
-            if call_count == failing_call:
-                raise ValueError(
-                    f"No '{missing_surface}' surface atlas found for space "
-                    f"'{basic_params.source_space}' "
-                    f"(density='{basic_params.source_density}', "
-                    f"hemisphere='{basic_params.hemisphere}')"
-                )
-            return base_side_effect(
-                density=density,
-                hemisphere=hemisphere,
-                space=space,
-                resource_type=resource_type,
-            )
-
-        mock_transformer.volume_ops.cache.require_surface_atlas.side_effect = (
-            side_effect_with_failure
+        """Project directly onto the selected mesh without a surface route."""
+        params = basic_params._replace(
+            transformer_type=transformer_type,
+            target_space=basic_params.source_space,
+            source_density=source_density,
+            target_density=target_density,
         )
-        with (
-            self.mock_projections(tmp_path / "projected.func.gii"),
-            pytest.raises(
-                ValueError, match=f"No '{missing_surface}' surface atlas found"
-            ),
+        ops = mock_transformer.volume_ops
+        ops.cache.get_surface_atlas.return_value = None
+        ops.cache.require_surface_atlas.side_effect = self.make_atlas_side_effect(
+            tmp_path
+        )
+        expected_output = Path(params.output_file_path)
+        with self.mock_projections(expected_output) as m:
+            result = mock_transformer.volume_to_surface_transformer(**params._asdict())
+
+        project = m.metric_project if transformer_type == "metric" else m.label_project
+        assert project.call_args.kwargs["ribbon_surfs"] is None
+        assert project.call_args.kwargs["out_fpath"] == params.output_file_path
+        ops.cache.require_surface_atlas.assert_called_once_with(
+            space=params.source_space,
+            density=expected_density,
+            hemisphere=params.hemisphere,
+            resource_type="midthickness",
+        )
+        ops.surface_ops.transform_surface.assert_not_called()
+        assert result == expected_output
+        method = "trilinear" if transformer_type == "metric" else "enclosing voxel"
+        assert f"Falling back to {method} volume-to-surface" in caplog.text
+
+    def test_same_space_rejects_conflicting_densities(
+        self, mock_transformer: NeuromapsGraph, basic_params: BasicParams
+    ) -> None:
+        """Reject conflicting mesh densities before starting projection."""
+        params = basic_params._replace(
+            target_space=basic_params.source_space,
+            source_density="32k",
+            target_density="10k",
+        )
+        ops = mock_transformer.volume_ops
+
+        with pytest.raises(
+            ValueError, match="source_density and target_density must match"
         ):
-            mock_transformer.volume_to_surface_transformer(**basic_params._asdict())
+            mock_transformer.volume_to_surface_transformer(**params._asdict())
+
+        ops.cache.require_surface_atlas.assert_not_called()
+        ops.surface_ops.transform_surface.assert_not_called()
+
+    @pytest.mark.parametrize("missing_surface", ["white", "pial"])
+    def test_explicit_ribbon_requires_both_surfaces(
+        self,
+        mock_transformer: NeuromapsGraph,
+        basic_params: BasicParams,
+        missing_surface: str,
+    ) -> None:
+        """An explicit ribbon request errors when either boundary is missing."""
+        cache = mock_transformer.volume_ops.cache
+        cache.get_surface_atlas.side_effect = lambda *args: (
+            None if args[-1] == missing_surface else MagicMock()
+        )
+        with pytest.raises(ValueError, match="requires white and pial"):
+            mock_transformer.volume_to_surface_transformer(
+                **basic_params._asdict(), mapping_method="ribbon"
+            )
 
     def test_invalid_transformer_type(
         self, graph: NeuromapsGraph, basic_params: BasicParams

@@ -40,7 +40,7 @@ jobs:
     timeout-minutes: 180
     steps:
     - uses: actions/checkout@v7
-    - uses: astral-sh/setup-uv@v10.3.3
+    - uses: astral-sh/setup-uv@v10.4.0
       with:
         enable-cache: true # not automatic on self-hosted runners
     - run: echo "NEUROMAPS_CYCLE_OUTPUT_DIR=$RUNNER_TEMP/cycle_outputs" >> "$GITHUB_ENV"
@@ -58,8 +58,9 @@ jobs:
           --log-level=DEBUG \
           --verbose
 
+        # Decreased parallelism to minimize chance of getting rate limited
         uv run pytest tests/regression/ \
-          -n 8 \
+          -n 3 \
           --runner=podman \
           --include-experimental \
           --durations=0 \
@@ -264,7 +265,7 @@ jobs:
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@v7
-    - uses: astral-sh/setup-uv@v10.3.3
+    - uses: astral-sh/setup-uv@v10.4.0
 
     - name: Record regression history
       id: record
@@ -489,7 +490,7 @@ jobs:
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@v7
-    - uses: astral-sh/setup-uv@v10.3.3
+    - uses: astral-sh/setup-uv@v10.4.0
 
     - name: Promote latest runs to release
       shell: bash

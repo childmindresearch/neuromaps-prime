@@ -27,7 +27,7 @@ jobs:
         [[ "$number" =~ ^[0-9]+$ ]] || { echo "::error::Invalid PR number"; exit 1; }
         echo "number=$number" >> "$GITHUB_OUTPUT"
     - name: Coverage comment
-      uses: MishaKav/pytest-coverage-comment@v1.13.0
+      uses: MishaKav/pytest-coverage-comment@v1.13.1
       with:
         issue-number: ${{ steps.pr.outputs.number }}
         pytest-xml-coverage-path: ./coverage.xml

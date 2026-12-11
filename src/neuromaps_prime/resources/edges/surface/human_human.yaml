@@ -11,8 +11,38 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a1700c56d01f8af2c829920
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a1700c6346bfaa8ef809d16
       references:
+      - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
+        doi: 10.1038/s41592-022-01625-w
+
+- from: fsLR
+  to: CIVET
+  surfaces:
+    Neuromaps:
+      4k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03adceff7e7d0bf06875
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ab637cad2d30249229
+      8k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ad637cad2d3024922b
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ac8e693446f3248e94
+      10k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ab2f8812d5edeb8d8d
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ac264a7718132491c0
+      32k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03aeb88c15ccf2eb912a
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ad8e693446f3248e96
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ae8acf3c46bdeb9146
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03af8e693446f3248e99
+      references:
       - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
         doi: 10.1038/s41592-022-01625-w
+      notes:
+      - 'Inverted from the CIVET to fsLR sphere at 164k with wb_command -surface-sphere-project-unproject (scripts/invert_surface_transforms.py).'
 
 - from: CIVET
   to: fsaverage
@@ -27,20 +57,68 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a17033788c420c552cc6f0e
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a170336a9eebf8f0f82902d
       references:
+      - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
+        doi: 10.1038/s41592-022-01625-w
+
+- from: fsaverage
+  to: CIVET
+  surfaces:
+    Neuromaps:
+      10k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03e88421999554248e58
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03e8728d053b4ceb8dc5
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03e8b88c15ccf2eb9141
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03e8728d053b4ceb8dc7
+      references:
       - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
         doi: 10.1038/s41592-022-01625-w
+      notes:
+      - 'Inverted from the CIVET to fsaverage sphere at 164k with wb_command -surface-sphere-project-unproject (scripts/invert_surface_transforms.py).'
 
 - from: fsLR
   to: fsaverage
   surfaces:
     Neuromaps:
+      4k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa1a4a3d4a661aa761e8
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa1eef1ed96e4a384bf2
+      8k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa3b91a60d6fd7a133c2
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa34ef1ed96e4a384bf9
       32k:
         sphere:
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a17044383ffd4e634cc6e33
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6a1704435720fc8dbacc710f
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa748f16d3ade3a132ea
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6aa2fa75aeca6ab0b4384b09
+      references:
+      - citation: Markello, RD, et al. 2022. Nature Methods, 19(11):1472–1479.
+        doi: 10.1038/s41592-022-01625-w
+
+- from: fsaverage
+  to: fsLR
+  surfaces:
+    Neuromaps:
+      10k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f040537fc8a6db8f06819
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f0404728d053b4ceb8ddf
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f04062f8812d5edeb8df8
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f04052f8812d5edeb8df5
       references:
       - citation: Markello, RD, et al. 2022. Nature Methods. 19:1472–1479.
         doi: 10.1038/s41592-022-01625-w
+      notes:
+      - 'Inverted from the fsLR to fsaverage sphere at 32k with wb_command -surface-sphere-project-unproject (scripts/invert_surface_transforms.py).'
 
 - from: BigBrain
   to: fsLR
@@ -48,11 +126,13 @@
     BigBrainWarp:
       164k:
         sphere:
-          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4e950133f4f944d49ef64
-          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4e8ffa072d4505d6262c6
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f9dad4fcc581e169feb
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f9d556a3a330f86337f
       references:
-      - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+      - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. An MSM surface registration pipeline to bridge atlases across the MNI and the FS/HCP worlds. OHBM Annual Meeting (virtual), abstract 1888.
+        url: https://humanbrainmapping.org/files/2020/OHBM_2020_Virtual_Abstracts_2.pdf#page=118
 
 - from: fsLR
   to: BigBrain
@@ -63,8 +143,10 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4eb99643d4cf1ca626324
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4eb90c3d3b8bf7549f097
       references:
-      - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+      - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. An MSM surface registration pipeline to bridge atlases across the MNI and the FS/HCP worlds. OHBM Annual Meeting (virtual), abstract 1888.
+        url: https://humanbrainmapping.org/files/2020/OHBM_2020_Virtual_Abstracts_2.pdf#page=118
 
 - from: BigBrain
   to: fsaverage
@@ -72,11 +154,13 @@
     BigBrainWarp:
       164k:
         sphere:
-          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4ec0bf60e48b32249ef78
-          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4f09a70e87c865fa64969
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f853afc9ba6d6e48a1f
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b107f85556a3a330f863361
       references:
-      - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+      - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. An MSM surface registration pipeline to bridge atlases across the MNI and the FS/HCP worlds. OHBM Annual Meeting (virtual), abstract 1888.
+        url: https://humanbrainmapping.org/files/2020/OHBM_2020_Virtual_Abstracts_2.pdf#page=118
 
 - from: fsaverage
   to: BigBrain
@@ -87,8 +171,10 @@
           left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4f1033503bea52aa6494d
           right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad4f1b1fac77ceb0f49f01e
       references:
-      - citation: Paquola, C, et al. 2021. eLife, 10:e70119
+      - citation: Paquola, C, et al. 2021. eLife, 10:e70119.
         doi: 10.7554/eLife.70119
+      - citation: Lewis, LB, et al. 2020. An MSM surface registration pipeline to bridge atlases across the MNI and the FS/HCP worlds. OHBM Annual Meeting (virtual), abstract 1888.
+        url: https://humanbrainmapping.org/files/2020/OHBM_2020_Virtual_Abstracts_2.pdf#page=118
 
 - from: onavg
   to: fsLR
@@ -103,7 +189,37 @@
           left: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad6570f21374266df323943
           right: https://files.us.osf.io/v1/resources/nmxfh/providers/osfstorage/6ad6570f750ea5affb3238b2
       references:
-      - citation: Feilong, M, et al. 2024. Nat Methods 21, 1736–1742
+      - citation: Feilong, M, et al. 2024. Nature Methods, 21(9):1736–1742.
         doi: 10.1038/s41592-024-02346-y
       notes:
       - 'files downloaded from TemplateFlow: https://github.com/templateflow/tpl-onavg'
+
+- from: fsLR
+  to: onavg
+  surfaces:
+    tpl_onvg:
+      4k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c82b5caa3539f0682c
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c82f8812d5edeb8db6
+      8k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c82b5caa3539f0682e
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c72b5caa3539f0682a
+      10k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c7cd2108c7abf06b32
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c8637cad2d30249234
+      32k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ca2b5caa3539f06833
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03c9264a7718132491f3
+      164k:
+        sphere:
+          left: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ca728d053b4ceb8d9d
+          right: https://files.osf.io/v1/resources/nmxfh/providers/osfstorage/6b0f03ca637cad2d30249236
+      references:
+      - citation: Feilong, M, et al. 2024. Nat Methods 21, 1736–1742
+        doi: 10.1038/s41592-024-02346-y
+      notes:
+      - 'Inverted from the onavg to fsLR sphere at 41k with wb_command -surface-sphere-project-unproject (scripts/invert_surface_transforms.py).'

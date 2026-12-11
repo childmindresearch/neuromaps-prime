@@ -5,7 +5,8 @@ CIVET:
   species: human
   description: CIVET Human Template
   references:
-  - citation: Lepage, C, et al. 2017. Organization for Human Brain Mapping
+  - citation: Lepage, C, et al. 2017. Human MR Evaluation of Cortical Thickness Using CIVET-2.1. OHBM Annual Meeting, Vancouver, poster 4166.
+    url: https://www.humanbrainmapping.org/files/2017/OHBM_2017_Vancouver_Abstracts_final%20to%20OHBM.pdf#page=158
   surfaces:
     41k:
       sphere:
@@ -25,19 +26,19 @@ CIVET:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/613100104e5ee5021029a221
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/613100044e5ee5021929210c
           references:
-          - citation: Reardon, PK, et al. 2018. Science, 360(6390):1221–1226
+          - citation: Reardon, PK, et al. 2018. Science, 360(6394):1222–1227.
             doi: 10.1126/science.aar2578
         RM_scalingnih:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/6130ffd5af610c0216dfe093
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/6130ffe24e5ee5021829148a
           references:
-          - citation: Reardon, PK, et al. 2018. Science, 360(6390):1221–1226
+          - citation: Reardon, PK, et al. 2018. Science, 360(6394):1222–1227.
             doi: 10.1126/science.aar2578
         RM_scalingpnc:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/6130ffedab8bca0225edc80c
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/6130fff94e5ee502182914c1
           references:
-          - citation: Reardon, PK, et al. 2018. Science, 360(6390):1221–1226
+          - citation: Reardon, PK, et al. 2018. Science, 360(6394):1222–1227.
             doi: 10.1126/science.aar2578
     164k:
       sphere:
@@ -57,7 +58,7 @@ CIVET:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c2297df3ce9401fa24e6e3
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c22988da0ff201f8397e6e
           references:
-          - citation: Amunts, K, et al. 2013. Science, 340(6139):1472–1475
+          - citation: Amunts, K, et al. 2013. Science, 340(6139):1472–1475.
             doi: 10.1126/science.1235381
           notes:
           - from BigBrain
@@ -65,7 +66,7 @@ CIVET:
           left: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c22976f3ce9401f924c746
           right: https://files.osf.io/v1/resources/4mw3a/providers/osfstorage/60c2296bda0ff201fe39681e
           references:
-          - citation: Amunts, K, et al. 2013. Science, 340(6139):1472–1475
+          - citation: Amunts, K, et al. 2013. Science, 340(6139):1472–1475.
             doi: 10.1126/science.1235381
           notes:
           - from BigBrain

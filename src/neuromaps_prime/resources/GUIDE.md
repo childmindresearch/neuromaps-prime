@@ -112,8 +112,8 @@ nodes:
       species: macaque
       description: BigMac postmortem macaque brain (ex vivo MRI)
       references:
-        - citation: Howard AFD, et al. 2023. eLife.
-          doi: 10.7554/eLife.84680
+        - citation: Howard, AFD, et al. 2023. Nature Communications, 14(1):4320.
+          doi: 10.1038/s41467-023-39916-1
       volumes:
         <RES>:
           MGE: ROOT/MGE/data/struct_brain.nii.gz
@@ -168,5 +168,5 @@ for annot in node.volume_annotations:
 ## Known limitations
 
 - **Transform format.** Composite warps are preferred. `VolumeTransformOps` applies a transform with ANTs (`antsApplyTransforms`, single transform file). FSL FNIRT fields and FLIRT `.mat` files are not ANTs format. They can be registered in the graph, but warping with them through the graph will not work until they are converted (for example to an ANTs composite warp) and listed as `composite`.
-- **Direction.** The edge above only goes `BigMac` → `F99`. The reverse needs its own inverted warp.
+- **Direction.** The edge above only goes `BigMac` → `F99`. The reverse needs its own inverted warp. For a surface edge, `scripts/invert_surface_transforms.py` derives the reverse sphere from the forward one.
 - **Missing files.** A node or edge whose files are absent from disk is unusable. Make sure the paths exist on each machine, and keep unpublished references out of a shared YAML.

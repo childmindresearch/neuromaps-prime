@@ -8,7 +8,7 @@ import requests
 from neuromaps_prime.fetcher import _RETRYABLE_STATUS
 from neuromaps_prime.graph import NeuromapsGraph
 
-_TIMEOUT = 90
+_TIMEOUT = 180
 
 
 @pytest.fixture(scope="module")
