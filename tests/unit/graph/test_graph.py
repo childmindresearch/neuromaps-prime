@@ -348,6 +348,21 @@ class TestNeuromapsGraph:
         with pytest.raises(ValueError, match="No surface atlases found"):
             graph.find_highest_density("alien")
 
+    def test_human_surface_edges_go_both_ways(self, graph: NeuromapsGraph) -> None:
+        """Test every surface edge between human spaces has a reverse edge."""
+        human = {
+            node for node in graph.nodes if graph.get_node_data(node).species == "human"
+        }
+        edges = {
+            (source, target)
+            for source, target, key in graph.edges(keys=True)
+            if key == graph.surface_to_surface_key
+            and source in human
+            and target in human
+        }
+        assert edges
+        assert sorted(edge for edge in edges if edge[::-1] not in edges) == []
+
     @pytest.mark.parametrize("edges", ["surface_to_surface", "volume_to_volume"])
     def test_get_subgraph(self, graph: NeuromapsGraph, edges: str) -> None:
         """Test getting subgraph."""

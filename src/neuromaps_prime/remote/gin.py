@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 import requests
 from pydantic import BaseModel
 
+from ._download import TIMEOUT_S, download_to_file
+
 
 class GINFileMeta(BaseModel):
     """File metadata for a GIN raw file."""
@@ -43,7 +45,7 @@ class GINStorage(BaseModel):
         ``Content-Disposition`` header, falling back to the URL's final path
         segment.
         """
-        r = requests.head(url, timeout=90)
+        r = requests.head(url, timeout=TIMEOUT_S)
         r.raise_for_status()
         name = _filename_from_disposition(r.headers.get("Content-Disposition"))
         if not name:
@@ -62,18 +64,5 @@ class GINStorage(BaseModel):
         target = dest_dir / meta.name
         if target.exists():
             return target
-        tmp = target.with_name(f"{target.name}.part")
-        try:
-            self._download_to(url, tmp)
-            tmp.replace(target)
-        finally:
-            tmp.unlink(missing_ok=True)
+        download_to_file(url, target, chunk_size=self.chunk_size)
         return target
-
-    def _download_to(self, url: str, target: Path) -> None:
-        """Stream the raw file from *url* to *target* in chunks."""
-        r = requests.get(url, stream=True, timeout=90)
-        r.raise_for_status()
-        with target.open("wb") as f:
-            for chunk in r.iter_content(self.chunk_size):
-                f.write(chunk)

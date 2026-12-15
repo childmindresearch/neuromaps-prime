@@ -90,8 +90,53 @@ class TestSurfaceToSurfaceTransformer:
             area_resource="midthickness",
             add_edge=True,
             provider=None,
+            resampling_method="ADAP_BARY_AREA",
         )
         assert result == mock_output
+
+    @pytest.mark.parametrize("resampling_method", ["ADAP_BARY_AREA", "BARYCENTRIC"])
+    def test_resampling_method_forwarded(
+        self,
+        mock_transformer: NeuromapsGraph,
+        basic_params: BasicParams,
+        resampling_method: str,
+    ) -> None:
+        """Test that the requested resampling method is forwarded."""
+        with patch(
+            "neuromaps_prime.transforms.utils.estimate_surface_density",
+            return_value="32k",
+        ):
+            mock_transformer.surface_to_surface_transformer(
+                transformer_type="metric",
+                **basic_params._asdict(),
+                resampling_method=resampling_method,
+            )
+
+        assert (
+            mock_transformer.surface_ops.transform_surface.call_args.kwargs[
+                "resampling_method"
+            ]
+            == resampling_method
+        )
+
+    def test_default_resampling_method(
+        self, mock_transformer: NeuromapsGraph, basic_params: BasicParams
+    ) -> None:
+        """Test that the default resampling method is forwarded."""
+        with patch(
+            "neuromaps_prime.transforms.utils.estimate_surface_density",
+            return_value="32k",
+        ):
+            mock_transformer.surface_to_surface_transformer(
+                transformer_type="metric", **basic_params._asdict()
+            )
+
+        assert (
+            mock_transformer.surface_ops.transform_surface.call_args.kwargs[
+                "resampling_method"
+            ]
+            == "ADAP_BARY_AREA"
+        )
 
     def test_invalid_transformer_type(
         self, graph: NeuromapsGraph, basic_params: BasicParams
@@ -174,6 +219,7 @@ class TestSurfaceToSurfaceTransformPrivate:
     def test_single_hop(self, mock_graph: NeuromapsGraph) -> None:
         """Test single-hop surface transformation."""
         mock_result = MagicMock(spec=models.SurfaceTransform)
+        mock_result.provider = "default"
         mock_graph.surface_ops.cache.get_surface_transform = MagicMock(
             return_value=mock_result
         )
@@ -186,8 +232,64 @@ class TestSurfaceToSurfaceTransformPrivate:
             space_path=["Yerkes19", "fsLR"],
             add_edge=False,
         )
-        mock_graph.surface_ops.cache.get_surface_transform.assert_called_once()
+        mock_graph.surface_ops.cache.get_surface_transform.assert_called_with(
+            source="Yerkes19",
+            target="fsLR",
+            density="32k",
+            hemisphere="right",
+            resource_type="sphere",
+            provider=None,
+        )
         assert out is mock_result
+
+    @pytest.mark.parametrize(
+        ("applied", "requested", "warns"),
+        [
+            ("cortical_geometry", None, True),
+            ("other", None, False),
+            ("other", "cortical_geometry", False),
+            ("cortical_geometry", "cortical_geometry", True),
+        ],
+    )
+    def test_experimental_warn_uses_applied_provider(
+        self,
+        mock_graph: NeuromapsGraph,
+        caplog: pytest.LogCaptureFixture,
+        applied: str,
+        requested: str | None,
+        *,
+        warns: bool,
+    ) -> None:
+        """Warn only when the provider actually applied is experimental."""
+        ops = mock_graph.surface_ops
+        ops.cache.get_surface_transform = MagicMock(
+            return_value=MagicMock(provider=applied)
+        )
+        with caplog.at_level("WARNING", logger="neuromaps-PRIME"):
+            ops._experimental_warn(
+                ["fsLR", "Yerkes19"],
+                "32k",
+                "left",
+                spaces=[(["Yerkes19", "fsLR"], "cortical_geometry")],
+                provider=requested,
+            )
+        assert ("Experimental transformation found" in caplog.text) is warns
+
+    def test_experimental_warn_provider_none_always_warns(
+        self, mock_graph: NeuromapsGraph, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """An experimental entry without provider warns without cache lookup."""
+        ops = mock_graph.surface_ops
+        ops.cache.get_surface_transform = MagicMock()
+        with caplog.at_level("WARNING", logger="neuromaps-PRIME"):
+            ops._experimental_warn(
+                ["fsLR", "Yerkes19"],
+                "32k",
+                "left",
+                spaces=[(["Yerkes19", "fsLR"], None)],
+            )
+        assert "Experimental transformation found" in caplog.text
+        ops.cache.get_surface_transform.assert_not_called()
 
     def test_multi_hop(self, mock_graph: NeuromapsGraph) -> None:
         """Test multi-hop path surface transformation."""
@@ -467,12 +569,16 @@ class TestTransformSurface:
             if transformer_type == "metric"
             else "neuromaps_prime.graph.transforms.surface.label_resample"
         )
-        with patch(resample_fn, return_value=resample_result):
+        with patch(resample_fn, return_value=resample_result) as mock_resample:
             result = mock_ops.surface_ops.transform_surface(
-                transformer_type=transformer_type, **basic_params
+                transformer_type=transformer_type,
+                resampling_method="BARYCENTRIC",
+                **basic_params,
             )
+
         assert result == expected_out
         assert isinstance(result, models.TransformResult)
+        assert mock_resample.call_args.kwargs["method"] == "BARYCENTRIC"
 
     def test_source_density_estimated_when_none(
         self, mock_ops: NeuromapsGraph, basic_params: dict, tmp_path: Path

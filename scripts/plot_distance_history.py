@@ -1,19 +1,12 @@
 """Render the distance-map history timeline from accumulated run summaries.
 
-Reads every ``distance_map_<YYYYmmdd_HHMMSS>[_<sha8>].csv`` run summary in a
-directory (the persistent folder pointed at by ``NEUROMAPS_DISTANCE_OUTPUT_DIR``
-when the regression test runs) and writes a single figure,
-``distance_map_history.svg``: one panel per scope present (``connected`` and
-``direct``), tracking the mean distance-map Pearson r for every seed across runs.
-
-Each panel's x-axis has one position per run, tick-labelled with the run date
-and, when the summary was tagged, the 8-character commit hash (runs without a
-hash show the date alone). Colours and marker shapes are assigned per seed; left
-hemispheres are drawn filled and right hemispheres open. The script reads no test
-data and performs no transformations -- it is a pure consumer of finished run
-summaries, mirroring ``plot_cycle_history.py``.
-
-Output is SVG (vector) so the plot stays crisp at any zoom.
+Reads every ``distance_map_<YYYYmmdd_HHMMSS>[_<sha8>].csv`` run summary under a
+directory and writes ``distance_map_history.svg``: one panel per scope
+(``connected``, ``direct``), tracking the mean Pearson r for every seed across
+runs. Each run is one x-axis tick, labelled with its date and commit hash (when
+tagged). Colours and markers distinguish seeds; left hemispheres are drawn
+filled, right hemispheres open. A pure consumer of finished summaries -- it
+reads no test data and performs no transforms.
 
 Run with:
 
@@ -34,7 +27,6 @@ from __future__ import annotations
 
 import argparse
 import logging
-import math
 import re
 from datetime import datetime
 from pathlib import Path
@@ -61,7 +53,12 @@ REQUIRED_COLUMNS: Final = ("seed", "scope", "hemisphere", "mean_pearson_r")
 
 # Distinct marker shapes cycled across seeds (colour carries the primary
 # distinction; shape is a secondary cue that must read well filled and open).
-MARKER_SHAPES: Final = ("o", "s", "^", "D", "p", "h", "*", "v", "<", ">")
+MARKER_SHAPES: Final = (
+    # Built-in filled markers
+    *("o", "s", "^", "D", "p", "h", "*", "v", "<", ">", "8", "P", "X", "d", "H"),
+    # Custom stars as (points, style, angle)
+    *((3, 1, 0), (3, 1, 180), (4, 1, 0), (4, 1, 45), (6, 1, 0), (8, 1, 0)),
+)
 
 # Connecting lines are semi-transparent so overlapping series stay legible;
 # markers stay opaque so individual run values remain crisp.
@@ -69,11 +66,7 @@ LINE_ALPHA: Final = 0.6
 
 
 def _parse_summary_name(name: str) -> tuple[datetime, str | None] | None:
-    """Parse a summary file name into ``(timestamp, sha)``.
-
-    Returns ``None`` when the name does not match the run-summary pattern or
-    encodes an invalid date.
-    """
+    """Parse a summary file name into ``(timestamp, sha)``, or ``None`` on no match."""
     match = SUMMARY_NAME.match(name)
     if match is None:
         return None
@@ -87,19 +80,19 @@ def _parse_summary_name(name: str) -> tuple[datetime, str | None] | None:
 
 
 def _load_history(history_dir: Path) -> pd.DataFrame:
-    """Read every run summary in ``history_dir`` into one long frame.
+    """Read every run summary in history_dir into one long frame, sorted by time.
 
-    Returns a frame with columns
-    ``timestamp, sha, seed, scope, hemisphere, mean_pearson_r`` sorted by
-    timestamp. Unrecognised, unreadable, and empty files are skipped with a
-    warning; a summary missing required columns, or no valid summaries at all,
-    is a hard error (exit code 2).
+    Unrecognised, unreadable, and empty files are skipped; a summary missing
+    required columns, or no valid summaries at all, is a hard error (exit code 2).
     """
     frames: list[pd.DataFrame] = []
-    for path in sorted(history_dir.glob("distance_map_*.csv")):
+    # rglob so released runs under history/releases/ are included, matching the
+    # cycle script.
+    for path in sorted(history_dir.rglob("distance_map_*.csv")):
         parsed = _parse_summary_name(path.name)
         if parsed is None:
-            logger.warning("Skipping unrecognised summary file: %s", path.name)
+            # The artifact dir also holds per-seed matrix CSVs; stay quiet.
+            logger.debug("Skipping non-summary CSV: %s", path.name)
             continue
         timestamp, sha = parsed
         try:
@@ -122,9 +115,7 @@ def _load_history(history_dir: Path) -> pd.DataFrame:
             logger.warning("Skipping empty summary file: %s", path.name)
             continue
         frame = frame.assign(timestamp=timestamp, sha=sha)
-        frames.append(
-            frame[["timestamp", "sha", "seed", "scope", "hemisphere", "mean_pearson_r"]]
-        )
+        frames.append(frame[["timestamp", "sha", *REQUIRED_COLUMNS]])
 
     if not frames:
         logger.error("No run summaries found in %s", history_dir)
@@ -152,64 +143,53 @@ def _run_labels(
     return labels
 
 
-def _get_marker_map(seeds: list[str]) -> dict[str, str]:
-    """Return a distinct marker shape for each seed."""
-    return dict(zip(seeds, MARKER_SHAPES, strict=False))
+def _get_marker_map(seeds: list[str]) -> dict[str, str | tuple[int, int, int]]:
+    """Return a distinct marker shape for each seed, cycling if shapes run out."""
+    return {
+        seed: MARKER_SHAPES[index % len(MARKER_SHAPES)]
+        for index, seed in enumerate(seeds)
+    }
 
 
 def _get_color_map(seeds: list[str]) -> dict[str, str]:
-    """Return a distinct colour per seed, sampled from the nipy_spectral map.
-
-    Positions avoid the near-black and near-white extremes so every seed line
-    stays vivid and legible.
-    """
+    """Return a distinct colour per seed from nipy_spectral, avoiding its extremes."""
     cmap = plt.get_cmap("nipy_spectral")
     positions = np.linspace(0.1, 0.9, len(seeds)) if len(seeds) > 1 else np.array([0.5])
     return {seed: to_hex(cmap(pos)) for seed, pos in zip(seeds, positions, strict=True)}
 
 
 def _legend_handles(
-    seeds: list[str], marker_map: dict[str, str], color_map: dict[str, str]
+    seeds: list[str],
+    marker_map: dict[str, str | tuple[int, int, int]],
+    color_map: dict[str, str],
 ) -> list[Line2D]:
     """Build the panel legend: a fill-convention key plus one entry per seed."""
-    key = [
-        Line2D(
+
+    def entry(
+        label: str, marker: str | tuple[int, int, int], facecolor: str, edgecolor: str
+    ) -> Line2D:
+        """One zero-length line styled as a legend marker."""
+        return Line2D(
             [0],
             [0],
-            marker="o",
             linestyle="none",
-            markerfacecolor="#888888",
-            markeredgecolor="#888888",
-            markersize=8,
-            label="Left hemisphere",
-        ),
-        Line2D(
-            [0],
-            [0],
-            marker="o",
-            linestyle="none",
-            markerfacecolor="none",
-            markeredgecolor="#888888",
+            marker=marker,
+            markerfacecolor=facecolor,
+            markeredgecolor=edgecolor,
             markeredgewidth=1.5,
             markersize=8,
-            label="Right hemisphere",
-        ),
-    ]
-    seed_entries = [
-        Line2D(
-            [0],
-            [0],
-            color=color_map[seed],
-            linestyle="none",
-            marker=marker_map[seed],
-            markerfacecolor=color_map[seed],
-            markeredgecolor=color_map[seed],
-            markersize=8,
-            label=seed,
+            label=label,
         )
-        for seed in seeds
+
+    gray = "#888888"
+    return [
+        entry("Left hemisphere", "o", gray, gray),
+        entry("Right hemisphere", "o", "none", gray),
+        *[
+            entry(seed, marker_map[seed], color_map[seed], color_map[seed])
+            for seed in seeds
+        ],
     ]
-    return [*key, *seed_entries]
 
 
 def _seed_series(
@@ -220,11 +200,7 @@ def _seed_series(
     hemisphere: str,
     timestamps: list[datetime],
 ) -> np.ndarray:
-    """Return one seed/scope/hemisphere's values across ``timestamps``.
-
-    NaN at any run where this series was absent, so the connecting line breaks
-    across a gap instead of bridging it.
-    """
+    """Return one seed/scope/hemisphere's values across the runs; NaN where absent."""
     subset = history[
         (history["scope"] == scope)
         & (history["seed"] == seed)
@@ -249,7 +225,7 @@ def _plot_scope_panel(
     seeds: list[str],
     timestamps: list[datetime],
     labels: list[str],
-    marker_map: dict[str, str],
+    marker_map: dict[str, str | tuple[int, int, int]],
     color_map: dict[str, str],
 ) -> None:
     """Populate one scope panel: one line-pair per seed across the runs."""
@@ -295,7 +271,8 @@ def _plot_scope_panel(
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=7)
     ax.set_xlim(-0.5, len(timestamps) - 0.5)
-    ax.set_ylim(0, 1)
+    # Keep the full signed [-1, 1] range: a low or negative r is the warning.
+    ax.set_ylim(-1, 1)
     ax.set_xlabel("Run")
     ax.set_ylabel("Mean Pearson r")
     ax.grid(axis="y", linestyle=":", alpha=0.5)
@@ -315,7 +292,6 @@ def _plot_scope_panel(
 def _save_figure(fig: Figure, output_file: Path) -> None:
     """Save and close a figure as a vector SVG."""
     try:
-        fig.tight_layout()
         fig.savefig(output_file, bbox_inches="tight")
     finally:
         plt.close(fig)
@@ -323,11 +299,10 @@ def _save_figure(fig: Figure, output_file: Path) -> None:
 
 
 def plot_history(history_dir: Path, output_dir: Path) -> None:
-    """Write the multi-panel timeline figure ``distance_map_history.svg``.
+    """Write distance_map_history.svg: one panel per scope, tracking every seed.
 
-    One panel per scope present (``connected``, ``direct``), each tracking every
-    seed across the accumulated runs. The pooled ``seed='all'`` rows are omitted
-    from the panels (per-seed detail is what localises drift).
+    One panel per scope (``connected``, ``direct``) across the accumulated runs;
+    pooled ``seed='all'`` rows are omitted so per-seed detail localises drift.
     """
     history = _load_history(history_dir)
 
@@ -350,10 +325,9 @@ def plot_history(history_dir: Path, output_dir: Path) -> None:
     marker_map = _get_marker_map(seeds)
     color_map = _get_color_map(seeds)
 
-    ncols = min(2, len(scopes))
-    nrows = math.ceil(len(scopes) / ncols)
+    # At most two scopes are ever produced, so the panels always fit one row.
     fig, axes = plt.subplots(
-        nrows, ncols, figsize=(7 * ncols, 5.5 * nrows), squeeze=False
+        1, len(scopes), figsize=(7 * len(scopes), 5.5), squeeze=False
     )
     axes_flat = axes.flatten()
 
@@ -368,9 +342,6 @@ def plot_history(history_dir: Path, output_dir: Path) -> None:
             marker_map=marker_map,
             color_map=color_map,
         )
-
-    for j in range(len(scopes), len(axes_flat)):
-        axes_flat[j].axis("off")
 
     fig.suptitle("Distance-map correlation over runs", fontsize=15)
     fig.tight_layout(rect=(0, 0, 1, 0.94))

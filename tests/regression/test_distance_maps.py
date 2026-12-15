@@ -1,89 +1,53 @@
 """Anatomical distance-map regression test.
 
-This is a coarse alignment sanity check. For each node it plants three seed
-vertices at anatomical extremes of a surface (the caudal-most, lateral-most and
-dorsal-most vertices of the midthickness by default), builds a smooth
-distance-from-seed map over the *sphere* for each seed, transforms those maps
-into every other space, and correlates each transformed map against the target
-space's own native map. The result is one space-by-space correlation matrix per
-seed.
+For each space, plant three seeds at anatomical extremes (caudal, lateral,
+dorsal), build a great-circle distance map on the sphere for each, transform it
+into every other space, and correlate the result against that space's native
+map. Two scopes are scored over the same maps: **connected** (every reachable
+pair, including composed multi-hop transforms) and **direct** (single-edge
+pairs only). Transforms run with ``add_edge=False`` so the graph is left
+unmutated. Correlation is signed -- a low or negative r on a transform is the
+red flag this suite is meant to surface.
 
-The maps are deliberately smooth, low-frequency gradients: distance from the
-back of the brain, from the lateral convexity, and from the top. Cortical
-folding differs across species, so these will not correlate perfectly, but the
-gross layout is conserved -- the front of the brain stays the front. High
-correlation therefore does *not* prove an alignment is good, but a low
-correlation is a red flag that a transform may be misdirected or broken and
-warrants a look.
+Pairs run at the densities the transformation network actually supports: a
+source's map is transformed from the highest density it shares with its first
+hop (the target when a direct edge exists) and scored against the target's
+native map at its own highest density. ``SAME_SPECIES_ONLY`` toggles
+cross-species bridge pairs.
 
-Two subtests run over the same computed maps:
+This is a pure producer: it records per-seed matrices, heatmaps, and a
+timestamped run-summary CSV, and the pytest checks only confirm the
+correlations are well-formed; version-to-version comparison is left to the
+accumulated summaries and ``scripts/plot_distance_history.py``.
 
-* **all connected** -- every reachable ordered pair of spaces, including pairs
-  whose transform is a *concatenation* of several edges;
-* **direct edges** -- only pairs joined by a single surface edge (no
-  concatenation). When a composed path looks bad, the direct-edge matrix tells
-  you which individual edge to suspect, which a multi-hop result cannot isolate.
+Run with:
 
-Transforms run with ``add_edge=False`` so composing a multi-hop path never
-registers a new direct edge and blurs the direct/composed distinction; the graph
-is left unmutated.
-
-Distances are great-circle distances on the registration sphere (an exact
-geodesic for a spherical mesh), while the seeds are located on the anatomical
-midthickness. Correlation is signed: these gradients have a definite
-orientation, so a near-zero or negative correlation is itself the warning.
-
-Cross-version history
----------------------
-Like the cycle regression test, each run writes a timestamped run-summary CSV
-(``distance_map_<YYYYmmdd_HHMMSS>.csv``; columns ``seed, scope, hemisphere,
-mean_pearson_r``) into a resolved artifact directory. By default that directory
-is ephemeral (pytest's temp dir); set ``NEUROMAPS_DISTANCE_OUTPUT_DIR`` to a
-persistent location and the summaries accumulate, one per run. Render the
-timeline across runs with ``scripts/plot_distance_history.py``. This lets you
-watch whether a given transform's distance-map correlation drifts between
-versions -- the real value of this style of regression test. Like the cycle
-test, this suite is a pure producer: the pytest checks only confirm that
-transforms executed and that correlations are well-formed, leaving
-version-to-version comparison to the accumulated summaries and the history plot.
-
-The file runs two ways:
-
-* under pytest as part of the regression suite (needs Workbench + network, like
-  ``test_surf_matrix.py``);
-* standalone -- ``python tests/regression/test_distance_maps.py`` -- which writes
-  the same artifacts and logs the per-scope mean correlations.
-
-Seed vertices are chosen as extrema along the RAS anatomical axes
-(x = left-right, y = posterior-anterior, z = inferior-superior); adjust
-``_SEED_AXES`` if a template's meshes use a different convention.
+    pytest tests/regression/test_distance_maps.py -v -s
 """
 
 from __future__ import annotations
 
 import logging
-import os
-import sys
-import tempfile
-from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
+from typing import TYPE_CHECKING, Final, NamedTuple
 
 import matplotlib.pyplot as plt
 import nibabel as nib
 import numpy as np
 import pandas as pd
 import pytest
-from nibabel.gifti import GiftiDataArray, GiftiImage
+from tests.cycle import load_metric, resolve_artifact_dir, write_metric
+from tests.regression.utils import get_valid_spaces
 
-from neuromaps_prime.graph import NeuromapsGraph
+from neuromaps_prime.analysis.stats import efficient_pearsonr
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
+    from neuromaps_prime.graph import NeuromapsGraph
 
 logger = logging.getLogger(__name__)
-
-# Native maps, staged metric files, and densities, keyed by space.
-_Staged = tuple[
-    dict[str, dict[str, np.ndarray]], dict[str, dict[str, Path]], dict[str, str]
-]
 
 # --- configuration ---------------------------------------------------------- #
 SEEDS = ("caudal", "lateral", "dorsal")
@@ -91,28 +55,47 @@ SEEDS = ("caudal", "lateral", "dorsal")
 SURFACE_TYPE = "midthickness"
 HEMISPHERE = "left"
 SURFACE_EDGE = "surface_to_surface"
+# Include cross-species bridge pairs in the scored matrices.
+SAME_SPECIES_ONLY: Final = False
 
 # Where run artifacts (per-seed CSVs, heatmaps, timestamped summaries) go.
 OUTPUT_ENV_VAR = "NEUROMAPS_DISTANCE_OUTPUT_DIR"
 OUTPUT_SUBDIR = "distance_map_outputs"
 
+
+def _furthest(column: np.ndarray) -> int:
+    """Index of the vertex furthest from the mid-sagittal plane."""
+    return int(np.argmax(np.abs(column)))
+
+
 # Each seed is the extreme vertex along one RAS axis, measured from the mesh
-# centroid: (axis index, reducer). "absmax" picks the vertex furthest from the
-# mid-sagittal plane; "min"/"max" pick the signed extreme.
-_SEED_AXES: dict[str, tuple[int, str]] = {
-    "caudal": (1, "min"),  # most posterior (min y)
-    "lateral": (0, "absmax"),  # furthest from midline (|x|)
-    "dorsal": (2, "max"),  # most superior (max z)
+# centroid: (axis index, reducer).
+_SEED_AXES: dict[str, tuple[int, Callable[[np.ndarray], int]]] = {
+    "caudal": (1, np.argmin),  # most posterior (min y)
+    "lateral": (0, _furthest),  # furthest from midline (|x|)
+    "dorsal": (2, np.argmax),  # most superior (max z)
 }
 
 
-@dataclass(frozen=True)
-class DistanceMapResults:
-    """Per-seed correlation matrices for both subtests.
+class StagedMaps(NamedTuple):
+    """Native seed maps, staged metric files, and densities, keyed by space.
+
+    ``files`` is keyed by ``(space, density)``: a space's seed maps are staged
+    at every density it transforms from, while ``native`` holds its
+    highest-density maps, the correlation targets.
+    """
+
+    native: dict[str, dict[str, np.ndarray]]
+    files: dict[tuple[str, str], dict[str, Path]]
+    density: dict[str, str]
+
+
+class DistanceMapResults(NamedTuple):
+    """Per-seed connected/direct matrices and the spaces they cover.
 
     Attributes:
-        connected: Seed -> full matrix over every reachable ordered pair.
-        direct: Seed -> matrix with only single-edge pairs scored (others NaN).
+        connected: Seed -> matrix over every reachable ordered pair.
+        direct: Seed -> single-edge pairs scored, others NaN.
         direct_pairs: Ordered pairs joined by a single surface edge.
         spaces: Spaces included in the matrices.
     """
@@ -123,110 +106,51 @@ class DistanceMapResults:
     spaces: list[str]
 
 
-def resolve_output_dir(default: str | Path, *, env_var: str = OUTPUT_ENV_VAR) -> Path:
-    """Resolve and create the artifact directory.
+def _is_cross_species(graph: NeuromapsGraph, a: str, b: str) -> bool:
+    """Whether two spaces belong to different species."""
+    return graph.get_node_data(a).species != graph.get_node_data(b).species
 
-    Resolution order: ``$env_var`` (when set and non-empty) > ``default``. This
-    mirrors ``tests.cycle.resolve_artifact_dir`` so both regression suites share
-    one directory policy; set the env var to a persistent path to accumulate run
-    summaries across runs.
 
-    Args:
-        default: Fallback directory when the env var is unset.
-        env_var: Environment variable that overrides the default.
+def find_direct_pairs(
+    graph: NeuromapsGraph, spaces: list[str], *, same_species_only: bool = True
+) -> set[tuple[str, str]]:
+    """Return ordered space pairs joined by a single surface edge (no concatenation).
 
-    Returns:
-        The resolved, created directory.
+    By default, pairs crossing a species boundary are excluded.
     """
-    override = os.environ.get(env_var)
-    resolved = Path(override) if override else Path(default)
-    resolved.mkdir(parents=True, exist_ok=True)
-    return resolved
-
-
-def get_valid_spaces(graph: NeuromapsGraph, hemisphere: str) -> list[str]:
-    """Return graph nodes exposing both a sphere and the seed surface."""
-    valid = []
-    for node in graph.nodes:
-        try:
-            density = graph.find_highest_density(node)
-            sphere = graph.fetch_surface_atlas(
-                space=node,
-                density=density,
-                hemisphere=hemisphere,
-                resource_type="sphere",
-            )
-            surface = graph.fetch_surface_atlas(
-                space=node,
-                density=density,
-                hemisphere=hemisphere,
-                resource_type=SURFACE_TYPE,
-            )
-            if sphere is not None and surface is not None:
-                valid.append(node)
-        except Exception as exc:
-            logger.debug("Skipping node %s due to error: %s", node, exc)
-    return valid
-
-
-def find_direct_pairs(graph: NeuromapsGraph, spaces: list[str]) -> set[tuple[str, str]]:
-    """Return ordered space pairs joined by a single surface edge.
-
-    A pair is "direct" when the shortest surface path is a single hop, i.e. the
-    transform needs no concatenation. Computed from the unmutated graph.
-    """
-    direct: set[tuple[str, str]] = set()
-    for src in spaces:
-        for dst in spaces:
-            if src == dst:
-                continue
-            if len(graph.find_path(src, dst, edge_type=SURFACE_EDGE)) == 2:
-                direct.add((src, dst))
-    return direct
+    space_set = set(spaces)
+    subgraph = graph.utils.get_subgraph(SURFACE_EDGE)
+    pairs = {
+        (u, v)
+        for u, v, _key in subgraph.edges
+        if u != v and u in space_set and v in space_set
+    }
+    if same_species_only:
+        pairs = {(u, v) for u, v in pairs if not _is_cross_species(graph, u, v)}
+    return pairs
 
 
 def load_surface_coords(path: str | Path) -> np.ndarray:
     """Return the ``(n, 3)`` point set from a surface GIFTI."""
-    for darray in nib.load(str(path)).darrays:
+    for darray in nib.load(path).darrays:
         if darray.data.ndim == 2 and darray.data.shape[1] == 3:
             return np.asarray(darray.data, np.float64)
     raise ValueError(f"No point set found in {path}")
 
 
 def find_seed_vertices(coords: np.ndarray) -> dict[str, int]:
-    """Locate the anatomical seed vertices on a surface.
-
-    Args:
-        coords: ``(n, 3)`` vertex coordinates in RAS millimetres.
-
-    Returns:
-        Mapping of seed name to vertex index.
-    """
+    """Locate the anatomical seed vertices as RAS-axis extrema on a surface."""
     centered = coords - coords.mean(axis=0)
-    seeds: dict[str, int] = {}
-    for name, (axis, reducer) in _SEED_AXES.items():
-        column = centered[:, axis]
-        if reducer == "min":
-            seeds[name] = int(np.argmin(column))
-        elif reducer == "max":
-            seeds[name] = int(np.argmax(column))
-        else:  # absmax
-            seeds[name] = int(np.argmax(np.abs(column)))
-    return seeds
+    return {
+        name: int(reducer(centered[:, axis]))
+        for name, (axis, reducer) in _SEED_AXES.items()
+    }
 
 
 def distance_maps(
     sphere_coords: np.ndarray, seeds: dict[str, int]
 ) -> dict[str, np.ndarray]:
-    """Great-circle distance from each seed to every vertex, over the sphere.
-
-    Args:
-        sphere_coords: ``(n, 3)`` sphere vertex coordinates.
-        seeds: Mapping of seed name to vertex index.
-
-    Returns:
-        Mapping of seed name to a per-vertex distance map (millimetres).
-    """
+    """Great-circle distance from each seed to every sphere vertex, in mm."""
     radius = np.linalg.norm(sphere_coords, axis=1)
     unit = sphere_coords / radius[:, None]
     maps: dict[str, np.ndarray] = {}
@@ -246,49 +170,99 @@ def compute_node_maps(
     sphere = graph.fetch_surface_atlas(
         space=space, density=density, hemisphere=hemisphere, resource_type="sphere"
     )
+    if surface is None or sphere is None:
+        raise ValueError(
+            f"No {SURFACE_TYPE}/sphere atlas for '{space}' at density "
+            f"'{density}' ({hemisphere})."
+        )
     seeds = find_seed_vertices(load_surface_coords(surface.fetch()))
     return distance_maps(load_surface_coords(sphere.fetch()), seeds)
-
-
-def save_metric(path: Path, data: np.ndarray) -> None:
-    """Write a per-vertex scalar metric as a ``.func.gii``."""
-    img = GiftiImage()
-    img.add_gifti_data_array(
-        GiftiDataArray(np.asarray(data, np.float32), intent="NIFTI_INTENT_NONE")
-    )
-    nib.save(img, str(path))
-
-
-def load_metric(path: str | Path) -> np.ndarray:
-    """Return the 1-D scalar array from a metric GIFTI."""
-    return np.asarray(nib.load(str(path)).darrays[0].data, np.float64)
 
 
 def pearson(a: np.ndarray, b: np.ndarray) -> float:
     """Signed Pearson correlation; NaN when the vertex counts disagree."""
     if a.shape != b.shape:
         logger.warning("Shape mismatch %s vs %s; scoring NaN", a.shape, b.shape)
-        return float("nan")
-    return float(np.corrcoef(a, b)[0, 1])
+        return np.nan
+    corr, _ = efficient_pearsonr(a, b, return_pval=False)
+    return float(corr)
+
+
+def _pair_source_density(graph: NeuromapsGraph, src: str, dst: str) -> str | None:
+    """Density at which ``src``'s map must be staged to reach ``dst``, or ``None``.
+
+    Direct pairs use the highest density shared with the target; pairs that
+    only compose use the first hop of the engine's path, since the engine
+    resolves all subsequent hops itself.
+    """
+    try:
+        return graph.find_common_density(src, dst)
+    except ValueError:
+        pass
+    path = graph.utils.find_path(source=src, target=dst, edge_type=SURFACE_EDGE)
+    if len(path) < 2:
+        return None
+    try:
+        return graph.find_common_density(src, path[1])
+    except ValueError:
+        return None
+
+
+def _required_source_densities(
+    graph: NeuromapsGraph,
+    space: str,
+    spaces: list[str],
+    *,
+    same_species_only: bool = True,
+) -> list[str]:
+    """Densities at which ``space``'s seed maps must be staged as a source."""
+    densities: set[str] = set()
+    for dst in spaces:
+        if dst == space:
+            continue
+        if same_species_only and _is_cross_species(graph, space, dst):
+            continue
+        density = _pair_source_density(graph, space, dst)
+        if density is not None:
+            densities.add(density)
+    return sorted(densities)
 
 
 def _stage_native_maps(
-    graph: NeuromapsGraph, spaces: list[str], hemisphere: str, workdir: Path
-) -> _Staged:
-    """Compute native maps per space and stage each as a metric file."""
+    graph: NeuromapsGraph,
+    spaces: list[str],
+    hemisphere: str,
+    workdir: Path,
+    *,
+    same_species_only: bool = True,
+) -> StagedMaps:
+    """Compute native maps per space and stage seed maps at each source density.
+
+    The transformer expects its input on the source mesh it transforms from,
+    so seed maps are staged at every outgoing density in addition to the
+    native (highest-density) maps, which are the correlation targets.
+    """
     native: dict[str, dict[str, np.ndarray]] = {}
-    files: dict[str, dict[str, Path]] = {}
+    files: dict[tuple[str, str], dict[str, Path]] = {}
     density: dict[str, str] = {}
     for space in spaces:
         density[space] = graph.find_highest_density(space)
-        maps = compute_node_maps(graph, space, density[space], hemisphere)
-        native[space] = maps
-        files[space] = {}
-        for seed, data in maps.items():
-            path = workdir / f"{space}_{seed}_{hemisphere}.func.gii"
-            save_metric(path, data)
-            files[space][seed] = path
-    return native, files, density
+        native[space] = compute_node_maps(graph, space, density[space], hemisphere)
+        for src_density in _required_source_densities(
+            graph, space, spaces, same_species_only=same_species_only
+        ):
+            if src_density == density[space]:
+                maps = native[space]
+            else:
+                maps = compute_node_maps(graph, space, src_density, hemisphere)
+            files[(space, src_density)] = {
+                seed: write_metric(
+                    workdir / f"{space}_{src_density}_{seed}_{hemisphere}.func.gii",
+                    data,
+                )
+                for seed, data in maps.items()
+            }
+    return StagedMaps(native, files, density)
 
 
 def _transform_similarity(
@@ -297,14 +271,14 @@ def _transform_similarity(
     dst: str,
     src_file: Path,
     dst_native: np.ndarray,
-    density: dict[str, str],
+    src_density: str,
+    dst_density: str,
     hemisphere: str,
     out: Path,
 ) -> float:
-    """Transform one map ``src -> dst`` and correlate against the native map.
+    """Transform one map ``src -> dst`` and correlate it against dst's native map.
 
-    Returns NaN when the pair is unreachable or the transform fails. Runs with
-    ``add_edge=False`` so the graph is never mutated.
+    Returns NaN when the pair is unreachable or the transform fails.
     """
     try:
         result = graph.surface_to_surface_transformer(
@@ -314,15 +288,15 @@ def _transform_similarity(
             target_space=dst,
             hemisphere=hemisphere,
             output_file_path=str(out),
-            source_density=density[src],
-            target_density=density[dst],
+            source_density=src_density,
+            target_density=dst_density,
             add_edge=False,
         )
     except Exception as exc:
         logger.debug("No transform %s -> %s: %s", src, dst, exc)
-        return float("nan")
+        return np.nan
     if result.path is None:
-        return float("nan")
+        return np.nan
     return pearson(load_metric(result.path), dst_native)
 
 
@@ -330,26 +304,34 @@ def _build_seed_matrix(
     graph: NeuromapsGraph,
     spaces: list[str],
     seed: str,
-    staged: _Staged,
+    staged: StagedMaps,
     hemisphere: str,
     workdir: Path,
+    *,
+    same_species_only: bool = True,
 ) -> pd.DataFrame:
     """Assemble the source-by-target correlation matrix for one seed map."""
-    native, files, density = staged
     matrix = pd.DataFrame(index=spaces, columns=spaces, dtype=float)
     for src in spaces:
         for dst in spaces:
             if src == dst:
                 matrix.loc[src, dst] = 1.0
                 continue
+            if same_species_only and _is_cross_species(graph, src, dst):
+                continue
+            src_density = _pair_source_density(graph, src, dst)
+            if src_density is None:
+                continue
+            src_file = staged.files[(src, src_density)][seed]
             out = workdir / f"{src}_to_{dst}_{seed}_{hemisphere}.func.gii"
             matrix.loc[src, dst] = _transform_similarity(
                 graph,
                 src,
                 dst,
-                files[src][seed],
-                native[dst][seed],
-                density,
+                src_file,
+                staged.native[dst][seed],
+                src_density,
+                staged.density[dst],
                 hemisphere,
                 out,
             )
@@ -357,18 +339,14 @@ def _build_seed_matrix(
 
 
 def _direct_only(
-    connected: pd.DataFrame, direct_pairs: set[tuple[str, str]], spaces: list[str]
+    connected: pd.DataFrame, direct_pairs: set[tuple[str, str]]
 ) -> pd.DataFrame:
     """Copy a connected matrix, keeping only single-edge pairs (others NaN)."""
-    matrix = pd.DataFrame(index=spaces, columns=spaces, dtype=float)
-    for src in spaces:
-        for dst in spaces:
-            if src == dst:
-                matrix.loc[src, dst] = 1.0
-            elif (src, dst) in direct_pairs:
-                matrix.loc[src, dst] = connected.loc[src, dst]
-            else:
-                matrix.loc[src, dst] = float("nan")
+    matrix = connected.copy()
+    for src in matrix.index:
+        for dst in matrix.columns:
+            if src != dst and (src, dst) not in direct_pairs:
+                matrix.loc[src, dst] = np.nan
     return matrix
 
 
@@ -378,7 +356,8 @@ def _save_heatmap(matrix: pd.DataFrame, seed: str, kind: str, output_dir: Path) 
     size = 1.1 * len(matrix) + 2
     cmap = plt.get_cmap("nipy_spectral")
     fig, ax = plt.subplots(figsize=(size, size))
-    im = ax.imshow(mat, cmap=cmap, vmin=0.0, vmax=1.0)
+    # Fixed to the full signed range: a negative r is the warning, not noise.
+    im = ax.imshow(mat, cmap=cmap, vmin=-1.0, vmax=1.0)
     ax.set_xticks(range(len(matrix)), matrix.columns, rotation=90, fontsize=8)
     ax.set_yticks(range(len(matrix)), matrix.index, fontsize=8)
     ax.set_xlabel("target space (native map)")
@@ -389,7 +368,7 @@ def _save_heatmap(matrix: pd.DataFrame, seed: str, kind: str, output_dir: Path) 
             value = mat[i, j]
             if np.isnan(value):
                 continue
-            red, green, blue, _ = cmap(float(np.clip(value, 0.0, 1.0)))
+            red, green, blue, _ = cmap(float(np.clip(value, -1.0, 1.0)))
             luminance = 0.299 * red + 0.587 * green + 0.114 * blue
             ax.text(
                 j,
@@ -415,39 +394,43 @@ def _offdiag_values(matrix: pd.DataFrame) -> np.ndarray:
     return off_diagonal[np.isfinite(off_diagonal)]
 
 
-def summarize_run(results: DistanceMapResults, hemisphere: str) -> pd.DataFrame:
-    """Build the canonical run-summary frame (seed x scope means).
+def _pooled_offdiag(matrices: dict[str, pd.DataFrame]) -> np.ndarray:
+    """Return all finite off-diagonal correlations across a scope's matrices."""
+    per_seed = [_offdiag_values(matrix) for matrix in matrices.values()]
+    return np.concatenate(per_seed) if per_seed else np.array([])
 
-    One row per (seed, scope) plus a pooled ``seed='all'`` row per scope, giving
-    the mean off-diagonal correlation. This is the schema accumulated across runs
-    and read by ``scripts/plot_distance_history.py``.
+
+def _mean_or_nan(values: np.ndarray) -> float:
+    """Mean of a value array; NaN when empty."""
+    return float(values.mean()) if values.size else np.nan
+
+
+def summarize_run(results: DistanceMapResults, hemisphere: str) -> pd.DataFrame:
+    """Build the run-summary frame read by scripts/plot_distance_history.py.
+
+    One row per (seed, scope) plus a pooled ``seed='all'`` row per scope, each
+    carrying the mean off-diagonal correlation.
     """
     rows: list[dict[str, object]] = []
-    scopes = (("connected", results.connected), ("direct", results.direct))
-    for scope, matrices in scopes:
-        pooled: list[np.ndarray] = []
+    for scope, matrices in (
+        ("connected", results.connected),
+        ("direct", results.direct),
+    ):
         for seed, matrix in matrices.items():
-            values = _offdiag_values(matrix)
-            pooled.append(values)
             rows.append(
                 {
                     "seed": seed,
                     "scope": scope,
                     "hemisphere": hemisphere,
-                    "mean_pearson_r": float(values.mean())
-                    if values.size
-                    else float("nan"),
+                    "mean_pearson_r": _mean_or_nan(_offdiag_values(matrix)),
                 }
             )
-        all_values = np.concatenate(pooled) if pooled else np.array([])
         rows.append(
             {
                 "seed": "all",
                 "scope": scope,
                 "hemisphere": hemisphere,
-                "mean_pearson_r": float(all_values.mean())
-                if all_values.size
-                else float("nan"),
+                "mean_pearson_r": _mean_or_nan(_pooled_offdiag(matrices)),
             }
         )
     return pd.DataFrame(rows, columns=["seed", "scope", "hemisphere", "mean_pearson_r"])
@@ -463,34 +446,41 @@ def write_run_summary(output_dir: Path, summary: pd.DataFrame) -> Path:
 
 
 def run_distance_map_test(
-    graph: NeuromapsGraph, hemisphere: str, workdir: Path, output_dir: Path
+    graph: NeuromapsGraph,
+    hemisphere: str,
+    workdir: Path,
+    output_dir: Path,
+    *,
+    same_species_only: bool = True,
 ) -> DistanceMapResults:
-    """Compute connected and direct-edge matrices per seed and record artifacts.
+    """Compute the connected and direct matrices per seed and record artifacts.
 
-    Args:
-        graph: A fully built :class:`NeuromapsGraph`.
-        hemisphere: ``'left'`` or ``'right'``.
-        workdir: Scratch directory for intermediate GIFTI files.
-        output_dir: Directory for per-seed CSVs, heatmaps, and the timestamped
-            run summary.
-
-    Returns:
-        A :class:`DistanceMapResults`.
+    ``same_species_only=False`` includes cross-species bridge pairs.
     """
-    spaces = get_valid_spaces(graph, hemisphere)
+    spaces = get_valid_spaces(graph, hemisphere, surface_type=SURFACE_TYPE)
     logger.info("Distance-map test over %d spaces: %s", len(spaces), spaces)
     if len(spaces) < 2:
         raise RuntimeError("Need at least two spaces with the seed surface.")
 
-    direct_pairs = find_direct_pairs(graph, spaces)
+    direct_pairs = find_direct_pairs(graph, spaces, same_species_only=same_species_only)
     logger.info("%d directly connected (single-edge) pairs", len(direct_pairs))
-    staged = _stage_native_maps(graph, spaces, hemisphere, workdir)
+    staged = _stage_native_maps(
+        graph, spaces, hemisphere, workdir, same_species_only=same_species_only
+    )
 
     connected: dict[str, pd.DataFrame] = {}
     direct: dict[str, pd.DataFrame] = {}
     for seed in SEEDS:
-        cmat = _build_seed_matrix(graph, spaces, seed, staged, hemisphere, workdir)
-        dmat = _direct_only(cmat, direct_pairs, spaces)
+        cmat = _build_seed_matrix(
+            graph,
+            spaces,
+            seed,
+            staged,
+            hemisphere,
+            workdir,
+            same_species_only=same_species_only,
+        )
+        dmat = _direct_only(cmat, direct_pairs)
         connected[seed] = cmat
         direct[seed] = dmat
         for kind, matrix in (("connected", cmat), ("direct", dmat)):
@@ -504,80 +494,58 @@ def run_distance_map_test(
     write_run_summary(output_dir, summary)
     logger.info(
         "NEW MEAN R (all): connected=%.6f, direct=%.6f",
-        _lookup_all(summary, "connected"),
-        _lookup_all(summary, "direct"),
+        _mean_or_nan(_pooled_offdiag(results.connected)),
+        _mean_or_nan(_pooled_offdiag(results.direct)),
     )
     return results
 
 
-def _lookup_all(summary: pd.DataFrame, scope: str) -> float:
-    """Return the pooled ``seed='all'`` mean for a scope, or NaN."""
-    match = summary[(summary["seed"] == "all") & (summary["scope"] == scope)]
-    if match.empty:
-        return float("nan")
-    return float(match["mean_pearson_r"].iloc[0])
-
-
-def _pooled_offdiag(matrices: dict[str, pd.DataFrame]) -> np.ndarray:
-    """Return all finite off-diagonal correlations across a scope's matrices."""
-    per_seed = [_offdiag_values(matrix) for matrix in matrices.values()]
-    return np.concatenate(per_seed) if per_seed else np.array([])
-
-
-@pytest.fixture(scope="module")
-def distance_map_results(
-    tmp_path_factory: pytest.TempPathFactory,
-) -> DistanceMapResults:
-    """Run the transforms once and share the matrices across both subtests."""
-    logging.basicConfig(level=logging.INFO)
-    graph = NeuromapsGraph()
-    output_dir = resolve_output_dir(tmp_path_factory.getbasetemp() / OUTPUT_SUBDIR)
-    logger.info("Distance-map artifacts -> %s", output_dir)
-    workdir = tmp_path_factory.mktemp("distance_work")
-    return run_distance_map_test(graph, HEMISPHERE, workdir, output_dir)
-
-
-def test_distance_maps_all_connected(distance_map_results: DistanceMapResults) -> None:
-    """Connected transforms (including composed) run and score in range.
-
-    Pure producer: this records the connected matrices for cross-version
-    tracking and only checks the correlations are well-formed, not that they
-    clear any floor.
-    """
-    values = _pooled_offdiag(distance_map_results.connected)
-    assert values.size > 0, "No connected transforms were evaluated."
+def _assert_well_formed(values: np.ndarray, scope: str) -> None:
+    """Shared assertion: at least one scored, and all values within [-1, 1]."""
+    assert values.size > 0, f"No {scope} transforms were evaluated."
     assert np.all((values >= -1.0) & (values <= 1.0)), (
-        "Connected distance-map correlations fell outside [-1, 1]."
+        f"{scope.capitalize()} distance-map correlations fell outside [-1, 1]."
     )
 
 
-def test_distance_maps_direct_edges(distance_map_results: DistanceMapResults) -> None:
-    """Direct single-edge transforms run and score in range.
+class TestDistanceMaps:
+    """Distance-map alignment regression on the real Neuromaps-PRIME graph.
 
-    The direct matrices isolate individual edges (no concatenation), which is
-    what localises drift in the history plot. Well-formedness only, no floor.
+    A class-scoped run scores both the connected and direct scopes across all
+    spaces, then records per-seed matrices, heatmaps, and a timestamped
+    run-summary CSV. The tests only confirm the correlations are well-formed;
+    version-to-version comparison is left to the accumulated summaries and
+    ``scripts/plot_distance_history.py``.
+
+    Outputs land under ``<tmp>/distance_map_outputs`` unless
+    ``NEUROMAPS_DISTANCE_OUTPUT_DIR`` points at a persistent folder.
     """
-    values = _pooled_offdiag(distance_map_results.direct)
-    assert values.size > 0, "No direct (single-edge) transforms were evaluated."
-    assert np.all((values >= -1.0) & (values <= 1.0)), (
-        "Direct-edge distance-map correlations fell outside [-1, 1]."
-    )
 
+    @pytest.fixture(scope="class")
+    @classmethod
+    def distance_map_run(
+        cls, graph: NeuromapsGraph, tmp_path_factory: pytest.TempPathFactory
+    ) -> DistanceMapResults:
+        """Run the transforms once and share the matrices across both subtests."""
+        output_dir = resolve_artifact_dir(
+            tmp_path_factory.getbasetemp() / OUTPUT_SUBDIR, env_var=OUTPUT_ENV_VAR
+        )
+        logger.info("Distance-map artifacts -> %s", output_dir)
+        workdir = tmp_path_factory.mktemp("distance_work")
+        return run_distance_map_test(
+            graph, HEMISPHERE, workdir, output_dir, same_species_only=SAME_SPECIES_ONLY
+        )
 
-def main() -> int:
-    """Standalone entry point: run both scopes and log the per-scope summary."""
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
-    graph = NeuromapsGraph()
-    output_dir = resolve_output_dir(Path.cwd() / OUTPUT_SUBDIR)
-    logger.info("Distance-map artifacts -> %s", output_dir)
+    def test_distance_maps_all_connected(
+        self, distance_map_run: DistanceMapResults
+    ) -> None:
+        """Connected transforms (including composed) run and score within [-1, 1]."""
+        _assert_well_formed(_pooled_offdiag(distance_map_run.connected), "connected")
 
-    with tempfile.TemporaryDirectory() as tmp:
-        results = run_distance_map_test(graph, HEMISPHERE, Path(tmp), output_dir)
-
-    summary = summarize_run(results, HEMISPHERE)
-    logger.info("\nRun summary (mean Pearson r):\n%s", summary.to_string(index=False))
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    def test_distance_maps_direct_edges(
+        self, distance_map_run: DistanceMapResults
+    ) -> None:
+        """Direct single-edge transforms run and score within [-1, 1]."""
+        _assert_well_formed(
+            _pooled_offdiag(distance_map_run.direct), "direct (single-edge)"
+        )

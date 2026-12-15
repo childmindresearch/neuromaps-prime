@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pytest
+
 from neuromaps_prime.fetcher import download_and_validate
 
 if TYPE_CHECKING:
@@ -22,9 +24,9 @@ if TYPE_CHECKING:
 
 # Real resources to fetch, kept small and coarse where possible.
 OSF_ATLAS = ("Yerkes19", "10k", "left", "sphere")  # space, density, hemi, type
-GITHUB_ATLAS = ("D99", "168k", "left", "sphere")  # space, density, hemi, type
+GITHUB_ATLAS = ("D99", "41k", "left", "sphere")  # space, density, hemi, type
 OSF_VOLUME = ("Yerkes29", "800um", "T1w")  # space, resolution, type
-OSF_ANNOTATION = ("Yerkes29", "AT_ChimpBNA", "32k", "left")  # space, label, dens, hemi
+OSF_ANNOTATION = ("Yerkes29", "PC_ChimpBNA", "32k", "left")  # space, label, dens, hemi
 
 
 def _atlas_uri(graph: NeuromapsGraph, coords: tuple[str, str, str, str]) -> str:
@@ -69,6 +71,7 @@ def _fetch(uri: str, tmp_path: Path) -> None:
     assert result.stat().st_size > 0
 
 
+@pytest.mark.usefixtures("osf_api_status")
 class TestOSFStorage:
     """Fetch real OSF resources through the production path, end to end."""
 
@@ -87,6 +90,7 @@ class TestOSFStorage:
         _fetch(_annotation_uri(graph, OSF_ANNOTATION), tmp_path)
 
 
+@pytest.mark.usefixtures("gh_api_status")
 class TestGitHubStorage:
     """Fetch real GitHub resources through the production path, end to end."""
 

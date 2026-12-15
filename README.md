@@ -4,6 +4,7 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/childmindresearch/neuromaps-prime/blob/main/LICENSE)
 [![pages](https://img.shields.io/badge/api-docs-blue)](https://childmindresearch.github.io/neuromaps-prime)
+[![DOI](https://zenodo.org/badge/1062622567.svg)](https://doi.org/10.5281/zenodo.23019745)
 
 The `neuromaps-prime` toolbox integrates multiscale, multimodal annotations across NHP
 brains, enabling comprehensive comparative analyses of brain organization. This package
@@ -19,6 +20,8 @@ and specialized tools for NHP-specific analyses.
 
 Data currently included in the Neuromaps-PRIME graph:
 <img src=".github/neuromaps-graph.svg" align="center" width="100%"/>
+
+For the annotation files and their naming convention, see the [resources README](src/neuromaps_prime/resources/README.md). To add your own local or private data to the graph, see the [data guide](src/neuromaps_prime/resources/GUIDE.md).
 
 ## Installation
 
@@ -38,8 +41,9 @@ pip install git+https://github.com/childmindresearch/neuromaps-prime
 
 ## Examples
 
-See the [`examples/`](https://github.com/childmindresearch/neuromaps-prime/tree/main/examples) directory for sample scripts:
+See the [`examples/`](https://github.com/childmindresearch/neuromaps-prime/tree/main/examples) directory for sample scripts and tutorials. Below are some examples that may be helpful:
 
+- [`neuromaps_prime_tutorial.ipynb`](https://github.com/childmindresearch/neuromaps-prime/tree/main/examples/neuromaps_prime_tutorial.ipynb) - tutorial for exploring and learning neuromaps-prime
 - [`example_graph_init.py`](https://raw.githubusercontent.com/childmindresearch/neuromaps-prime/refs/heads/main/examples/example_graph_init.py) — graph inspection and plotting
 - [`example_surface_transform.py`](https://raw.githubusercontent.com/childmindresearch/neuromaps-prime/refs/heads/main/examples/example_surface_transform.py) — surface-to-surface resampling and surface-to-volume projection
 - [`example_volume_transform.py`](https://raw.githubusercontent.com/childmindresearch/neuromaps-prime/refs/heads/main/examples/example_volume_transform.py) — volume-to-volume warping and volume-to-surface projection

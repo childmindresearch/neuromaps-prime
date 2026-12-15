@@ -45,6 +45,7 @@ from tests.cycle import Hemisphere, resolve_artifact_dir, run_cycle_test
 from tests.regression.utils import make_sphere
 
 from neuromaps_prime.graph import NeuromapsGraph
+from neuromaps_prime.graph.transforms.surface import EXPERIMENTAL_XFMS
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +58,8 @@ logger = logging.getLogger(__name__)
 
 HEMISPHERES = ("left", "right")
 MAX_CYCLE_LENGTH: Final = 4
+# Include cross-species bridge cycles in the sweep.
+SAME_SPECIES_ONLY: Final = False
 
 
 def _resolve_output_dir(base_dir: Path) -> Path:
@@ -281,43 +284,35 @@ def _save_cycle_results(
 def _run_origin_hemisphere(
     graph: NeuromapsGraph, origin: str, hemisphere: Hemisphere, output_dir: Path
 ) -> int:
-    """Run all cycles for one origin and hemisphere via the shared engine."""
+    """Run all cycles for one origin and hemisphere via the shared engine.
+
+    Seeds are cached per density so paths that share a seed density reuse
+    one metric file.
+    """
     work_dir = resolve_artifact_dir(output_dir / f"work_{origin}_{hemisphere}")
 
-    try:
-        density = graph.find_highest_density(origin)
+    seeds: dict[str, Path] = {}
 
-        metric_file = make_sphere(
-            graph=graph,
-            origin=origin,
-            density=density,
-            hemisphere=hemisphere,
-            output_dir=work_dir,
-        )
-
-    except (
-        AssertionError,
-        FileNotFoundError,
-        OSError,
-        ValueError,
-        RuntimeError,
-    ) as exc:
-        logger.warning(
-            "Skipping %s (%s): could not seed origin metric: %s",
-            origin,
-            hemisphere,
-            exc,
-        )
-        return 0
+    def seed_factory(density: str) -> Path:
+        if density not in seeds:
+            seeds[density] = make_sphere(
+                graph=graph,
+                origin=origin,
+                density=density,
+                hemisphere=hemisphere,
+                output_dir=work_dir,
+            )
+        return seeds[density]
 
     results = run_cycle_test(
         graph,
         origin,
-        metric_file,
+        seed_factory,
         hemisphere,
         workdir=work_dir,
         max_length=MAX_CYCLE_LENGTH,
         allow_revisits=True,
+        same_species_only=SAME_SPECIES_ONLY,
     )
 
     logger.info("Executed %d cycles for %s (%s)", len(results), origin, hemisphere)
@@ -335,6 +330,28 @@ def _run_origin_hemisphere(
     return _save_cycle_results(
         origin=origin, hemisphere=hemisphere, rows=rows, output_dir=output_dir
     )
+
+
+def _assert_no_experimental_transforms(graph: NeuromapsGraph) -> None:
+    """Ensure no experimental transforms remain in the graph."""
+    for path, provider in EXPERIMENTAL_XFMS:
+        for source, target in (path, path[::-1]):
+            if not graph.has_edge(source, target, key=graph.surface_to_surface_key):
+                continue
+
+            transforms = graph[source][target][graph.surface_to_surface_key][
+                "data"
+            ].surface_transforms
+
+            experimental = [
+                transform for transform in transforms if transform.provider == provider
+            ]
+
+            assert not experimental, (
+                f"Experimental transform(s) {source} -> {target} "
+                f"from provider {provider!r} must not be included "
+                "in cycle regression tests."
+            )
 
 
 # -------------------------------------------------------------------------
@@ -361,12 +378,18 @@ class TestCycleRoundtrip:
     @pytest.fixture(scope="class")
     @classmethod
     def cycle_run(
-        cls, graph: NeuromapsGraph, tmp_path_factory: pytest.TempPathFactory
+        cls,
+        graph: NeuromapsGraph,
+        tmp_path_factory: pytest.TempPathFactory,
+        request: pytest.FixtureRequest,
     ) -> CycleRunResult:
         """Execute every cycle once and record this run's artifacts."""
         output_dir = _resolve_output_dir(tmp_path_factory.getbasetemp())
 
         logger.info("Cycle outputs will be written to: %s", output_dir)
+
+        if not request.config.getoption("--include-experimental"):
+            _assert_no_experimental_transforms(graph)
 
         origins = sorted(graph.nodes)
 
@@ -404,8 +427,8 @@ class TestCycleRoundtrip:
 
         logger.info(
             "NEW PEARSON R VALUES: left=%.6f, right=%.6f",
-            summary.pearson_r.get(("all", "left"), float("nan")),
-            summary.pearson_r.get(("all", "right"), float("nan")),
+            summary.pearson_r.get(("all", "left"), np.nan),
+            summary.pearson_r.get(("all", "right"), np.nan),
         )
 
         return CycleRunResult(output_dir=output_dir, frames=frames)

@@ -1,7 +1,8 @@
-"""Render the cycle-history timeline from accumulated run summaries.
+"""Render the cycle regression timeline from accumulated run summaries.
 
 Reads every ``cycle_<YYYYmmdd_HHMMSS>[_<sha8>].csv`` run summary in a
-directory (the ``cycle_history/`` folder on the ``cycle-history`` branch) and
+directory (the ``cycle/history/`` folder on the ``regression-history`` branch)
+and
 writes a single multi-panel figure, ``cycle_history.svg``: one panel per
 species present, tracking the mean round-trip Pearson r for every origin space
 in that species across runs.
@@ -61,7 +62,12 @@ REQUIRED_COLUMNS: Final = ("origin", "species", "hemisphere", "mean_pearson_r")
 # Distinct, clearly visible marker shapes cycled across origins (colour already
 # carries the primary distinction; the shape is a secondary cue and must read
 # well both filled and open).
-MARKER_SHAPES: Final = ("o", "s", "^", "D", "p", "h", "*", "v", "<", ">", "8", "+", "x")
+MARKER_SHAPES: Final = (
+    # Built-in filled markers
+    *("o", "s", "^", "D", "p", "h", "*", "v", "<", ">", "8", "P", "X", "d", "H"),
+    # Custom stars as (points, style, angle)
+    *((3, 1, 0), (3, 1, 180), (4, 1, 0), (4, 1, 45), (6, 1, 0), (8, 1, 0)),
+)
 
 # Connecting lines are drawn semi-transparent so overlapping series stay
 # legible; the markers stay opaque so individual run values remain crisp.
@@ -182,9 +188,12 @@ def _run_labels(
     return labels
 
 
-def _get_marker_map(origins: list[str]) -> dict[str, str]:
-    """Return a distinct marker shape for each origin."""
-    return dict(zip(origins, MARKER_SHAPES, strict=False))
+def _get_marker_map(origins: list[str]) -> dict[str, str | tuple[int, int, int]]:
+    """Return a marker shape for each origin, cycling if shapes run out."""
+    return {
+        origin: MARKER_SHAPES[index % len(MARKER_SHAPES)]
+        for index, origin in enumerate(origins)
+    }
 
 
 def _get_color_map(origins: list[str]) -> dict[str, str]:
@@ -198,7 +207,9 @@ def _get_color_map(origins: list[str]) -> dict[str, str]:
 
 
 def _legend_handles(
-    origins: list[str], marker_map: dict[str, str], color_map: dict[str, str]
+    origins: list[str],
+    marker_map: dict[str, str | tuple[int, int, int]],
+    color_map: dict[str, str],
 ) -> list[Line2D]:
     """Build the panel legend handles.
 
@@ -280,7 +291,7 @@ def _plot_species_panel(
     origins: list[str],
     timestamps: list[datetime],
     labels: list[str],
-    marker_map: dict[str, str],
+    marker_map: dict[str, str | tuple[int, int, int]],
     color_map: dict[str, str],
 ) -> None:
     """Populate one species panel: one line-pair per origin across the runs."""
@@ -435,7 +446,7 @@ def plot_history(history_dir: Path, output_dir: Path) -> None:
 def main() -> int:
     """Parse arguments, load the accumulated summaries, and write the plot."""
     parser = argparse.ArgumentParser(
-        description="Render the cycle-history timeline from accumulated run summaries."
+        description="Render the cycle regression timeline from accumulated summaries."
     )
     parser.add_argument(
         "--dir",

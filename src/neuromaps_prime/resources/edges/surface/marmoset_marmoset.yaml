@@ -1,0 +1,114 @@
+- from: BMA2019
+  to: BMA2
+  surfaces:
+    MarMAP:
+      167k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.BMA2019_to_BMA2.0.sphere.reg.surf.gii
+          right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/rh.BMA2019_to_BMA2.0.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: BMA2
+  to: BMA2019
+  surfaces:
+    MarMAP:
+      167k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.BMA2.0_to_BMA2019.sphere.reg.surf.gii
+          right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/rh.BMA2.0_to_BMA2019.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: BMA2
+  to: MBM
+  surfaces:
+    MarMAP:
+      167k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.BMA2.0_to_MBM3.0.sphere.reg.surf.gii
+          right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/rh.BMA2.0_to_MBM3.0.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: MBM
+  to: BMA2
+  surfaces:
+    MarMAP:
+      38k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.MBM3.0_to_BMA2.0.sphere.reg.surf.gii
+          right: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/rh.MBM3.0_to_BMA2.0.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: BMA2
+  to: NenckiMonash
+  surfaces:
+    MarMAP:
+      167k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.BMA2.0_to_NM.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: NenckiMonash
+  to: BMA2
+  surfaces:
+    MarMAP:
+      39k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.NM_to_BMA2.0.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: MBM
+  to: NenckiMonash
+  surfaces:
+    MarMAP:
+      38k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.MBM3.0_to_NM.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: NenckiMonash
+  to: MBM
+  surfaces:
+    MarMAP:
+      39k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.NM_to_MBM3.0.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: NenckiMonash
+  to: Paxinos
+  surfaces:
+    MarMAP:
+      39k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.NM_to_Paxinos.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319
+- from: Paxinos
+  to: NenckiMonash
+  surfaces:
+    MarMAP:
+      38k:
+        sphere:
+          left: https://raw.githubusercontent.com/HumanBrainED/MarMAP/35df506106b206932a58e3987084b30274860d89/deformation_spheres/lh.Paxinos_to_NM.sphere.reg.surf.gii
+      references:
+      - citation: 'Zhou, Z.-X., Xu, T., & Funck, T. (2026). MarMAP: Transformations
+          Across Common Marmoset Brain Templates (1.0) [Data set]. Zenodo.'
+        doi: 10.5281/zenodo.24698319

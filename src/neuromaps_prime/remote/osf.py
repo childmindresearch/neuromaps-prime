@@ -8,6 +8,8 @@ from pathlib import Path
 import requests
 from pydantic import BaseModel
 
+from ._download import TIMEOUT_S, download_to_file
+
 _logger = logging.getLogger(__name__)
 
 
@@ -42,7 +44,7 @@ class OSFStorage(BaseModel, ABC):
 
     def get_meta(self, url: str) -> OSFFileMeta:
         """Get metadata from remote OSF file."""
-        r = requests.get(url, params={"meta": ""}, timeout=90)
+        r = requests.get(url, params={"meta": ""}, timeout=TIMEOUT_S)
         r.raise_for_status()
         return OSFFileMeta(**r.json()["data"]["attributes"])
 
@@ -59,46 +61,30 @@ class OSFStorage(BaseModel, ABC):
             if self._verify(target, meta):
                 return target
             _logger.warning("%s already exists and is being overwritten.", target)
-        self._download_to(url, target, meta)
+        download_to_file(
+            url,
+            target,
+            chunk_size=self.chunk_size,
+            verify=lambda part: self._check(part, meta),
+        )
         return target
 
-    def _download_to(self, url: str, target: Path, meta: OSFFileMeta) -> None:
-        """Stream the file to a temp file and move it to ``target`` if valid.
-
-        The download lands in a sibling ``.part`` file and is only renamed
-        into place with :meth:`Path.replace` once the MD5 verifies, so a
-        failed download never leaves a partial ``target`` behind.
-        """
-        part = target.with_name(target.name + ".part")
-        r = requests.get(url, stream=True, timeout=90)
-        try:
-            r.raise_for_status()
-
-            h = hashlib.md5(usedforsecurity=False)
-            with part.open("wb") as f:
-                for chunk in r.iter_content(self.chunk_size):
-                    f.write(chunk)
-                    h.update(chunk)
-
-            if (actual := h.hexdigest()) != meta.extra.hashes.md5:
-                raise ValueError(
-                    f"Checksum mismatch: {actual} != {meta.extra.hashes.md5}"
-                )
-
-            part.replace(target)
-        except BaseException:
-            part.unlink(missing_ok=True)
-            raise
-        finally:
-            r.close()
-
     @staticmethod
-    def _verify(path: Path, meta: OSFFileMeta) -> bool:
-        """Check that ``path`` matches the storage-side size and MD5."""
-        if path.stat().st_size != meta.size:
-            return False
-        h = hashlib.md5(usedforsecurity=False)
+    def _md5(path: Path) -> str:
+        """Return the hex MD5 of the file at ``path``."""
         with path.open("rb") as f:
-            for chunk in iter(lambda: f.read(8192), b""):
-                h.update(chunk)
-        return h.hexdigest() == meta.extra.hashes.md5
+            digest = hashlib.file_digest(f, lambda: hashlib.md5(usedforsecurity=False))
+        return digest.hexdigest()
+
+    @classmethod
+    def _check(cls, path: Path, meta: OSFFileMeta) -> None:
+        """Raise ``ValueError`` if ``path`` does not match the storage MD5."""
+        if (actual := cls._md5(path)) != meta.extra.hashes.md5:
+            raise ValueError(f"Checksum mismatch: {actual} != {meta.extra.hashes.md5}")
+
+    @classmethod
+    def _verify(cls, path: Path, meta: OSFFileMeta) -> bool:
+        """Check that ``path`` matches the storage-side size and MD5."""
+        return (
+            path.stat().st_size == meta.size and cls._md5(path) == meta.extra.hashes.md5
+        )

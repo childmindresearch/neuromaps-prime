@@ -11,6 +11,7 @@ on:
     - schemas/**/neuromaps_*.schema.json
     - .github/workflows/validate_graph.yaml
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
     - src/neuromaps_prime/resources/**/*.yaml
     - schemas/**/neuromaps_*.schema.json
@@ -24,7 +25,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - uses: astral-sh/setup-uv@v10.0.1
+    - uses: astral-sh/setup-uv@v10.4.0
 
     - name: Validate nodes
       run: |
@@ -48,8 +49,10 @@ jobs:
             --verbose {} +
 
     - name: Validate URLs
+      if: github.event.pull_request.draft == false
       run: |
         shopt -s globstar
         uv run --script scripts/validate_urls.py \
           src/neuromaps_prime/resources/**/*.yaml \
-          --workers 2
+          --workers 2 \
+          --skip gin.g-node.org
