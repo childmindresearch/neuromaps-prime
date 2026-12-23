@@ -7,7 +7,11 @@ from typing import TYPE_CHECKING
 import pytest
 
 from neuromaps_prime.graph import models
-from neuromaps_prime.graph.cache import GraphCache
+from neuromaps_prime.graph.cache import (
+    GraphCache,
+    SurfaceTransformKey,
+    VolumeTransformKey,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -743,3 +747,41 @@ class TestGraphCacheVolume:
             )
             == []
         )
+
+
+class TestGraphCacheKeys:
+    """Tests for the NamedTuple cache keys."""
+
+    def test_surface_transform_key_matches_plain_tuple(self, tmp_path: Path) -> None:
+        """Stored keys are named and interchangeable with plain tuples."""
+        f = tmp_path / "x.surf.gii"
+        f.touch()
+        cache = GraphCache()
+        cache.add_surface_transform(
+            _make_surface_transform(f, "A", "B", "32k", "left", "sphere")
+        )
+
+        (key,) = cache.surface_transform
+        assert isinstance(key, SurfaceTransformKey)
+        assert key.source == "A"
+        assert key.target == "B"
+        assert key.provider == "ProviderA"
+        plain = ("A", "B", "32k", "left", "sphere", "ProviderA")
+        assert key == plain
+        assert hash(key) == hash(plain)
+        assert plain in cache.surface_transform
+
+    def test_volume_transform_key_matches_plain_tuple(self, tmp_path: Path) -> None:
+        """Stored volume keys are named and interchangeable with plain tuples."""
+        f = tmp_path / "x.nii.gz"
+        f.touch()
+        cache = GraphCache()
+        cache.add_volume_transform(
+            _make_volume_transform(f, "A", "B", "250um", "composite")
+        )
+
+        (key,) = cache.volume_transform
+        assert isinstance(key, VolumeTransformKey)
+        assert key.resolution == "250um"
+        assert key.provider == "test"
+        assert ("A", "B", "250um", "composite", "test") in cache.volume_transform
