@@ -77,14 +77,7 @@ def graph(request: pytest.FixtureRequest) -> NeuromapsGraph:
                     break
 
             if is_experimental:
-                cache_key = SurfaceTransformKey(
-                    source=transform.source_space,
-                    target=transform.target_space,
-                    density=transform.density,
-                    hemisphere=transform.hemisphere.lower(),
-                    resource_type=transform.resource_type,
-                    provider=transform.provider,
-                )
+                cache_key = SurfaceTransformKey.from_resource(transform)
                 graph._cache.surface_transform.pop(cache_key, None)
             else:
                 retained_transforms.append(transform)

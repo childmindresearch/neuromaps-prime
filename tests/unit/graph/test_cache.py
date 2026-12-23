@@ -768,7 +768,6 @@ class TestGraphCacheKeys:
         assert key.provider == "ProviderA"
         plain = ("A", "B", "32k", "left", "sphere", "ProviderA")
         assert key == plain
-        assert hash(key) == hash(plain)
         assert plain in cache.surface_transform
 
     def test_volume_transform_key_matches_plain_tuple(self, tmp_path: Path) -> None:

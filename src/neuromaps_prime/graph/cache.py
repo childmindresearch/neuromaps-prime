@@ -28,6 +28,13 @@ class SurfaceAtlasKey(NamedTuple):
     hemisphere: str
     resource_type: str
 
+    @classmethod
+    def from_resource(cls, atlas: SurfaceAtlas) -> SurfaceAtlasKey:
+        """Build the key for *atlas*."""
+        return cls(
+            atlas.space, atlas.density, atlas.hemisphere.lower(), atlas.resource_type
+        )
+
 
 class SurfaceTransformKey(NamedTuple):
     """Lookup key for surface transforms."""
@@ -39,6 +46,18 @@ class SurfaceTransformKey(NamedTuple):
     resource_type: str
     provider: str
 
+    @classmethod
+    def from_resource(cls, transform: SurfaceTransform) -> SurfaceTransformKey:
+        """Build the key for *transform*."""
+        return cls(
+            transform.source_space,
+            transform.target_space,
+            transform.density,
+            transform.hemisphere.lower(),
+            transform.resource_type,
+            transform.provider,
+        )
+
 
 class SurfaceAnnotationKey(NamedTuple):
     """Lookup key for surface annotations."""
@@ -48,6 +67,16 @@ class SurfaceAnnotationKey(NamedTuple):
     density: str
     hemisphere: str
 
+    @classmethod
+    def from_resource(cls, annotation: SurfaceAnnotation) -> SurfaceAnnotationKey:
+        """Build the key for *annotation*."""
+        return cls(
+            annotation.space,
+            annotation.label,
+            annotation.density,
+            annotation.hemisphere.lower(),
+        )
+
 
 class VolumeAtlasKey(NamedTuple):
     """Lookup key for volume atlases."""
@@ -55,6 +84,11 @@ class VolumeAtlasKey(NamedTuple):
     space: str
     resolution: str
     resource_type: str
+
+    @classmethod
+    def from_resource(cls, atlas: VolumeAtlas) -> VolumeAtlasKey:
+        """Build the key for *atlas*."""
+        return cls(atlas.space, atlas.resolution, atlas.resource_type)
 
 
 class VolumeTransformKey(NamedTuple):
@@ -66,6 +100,17 @@ class VolumeTransformKey(NamedTuple):
     resource_type: str
     provider: str
 
+    @classmethod
+    def from_resource(cls, transform: VolumeTransform) -> VolumeTransformKey:
+        """Build the key for *transform*."""
+        return cls(
+            transform.source_space,
+            transform.target_space,
+            transform.resolution,
+            transform.resource_type,
+            transform.provider,
+        )
+
 
 class VolumeAnnotationKey(NamedTuple):
     """Lookup key for volume annotations."""
@@ -73,6 +118,11 @@ class VolumeAnnotationKey(NamedTuple):
     space: str
     label: str
     resolution: str
+
+    @classmethod
+    def from_resource(cls, annotation: VolumeAnnotation) -> VolumeAnnotationKey:
+        """Build the key for *annotation*."""
+        return cls(annotation.space, annotation.label, annotation.resolution)
 
 
 class GraphCache(BaseModel):
@@ -125,13 +175,7 @@ class GraphCache(BaseModel):
 
     def add_surface_atlas(self, atlas: SurfaceAtlas) -> None:
         """Insert or overwrite a surface atlas entry."""
-        key = SurfaceAtlasKey(
-            space=atlas.space,
-            density=atlas.density,
-            hemisphere=atlas.hemisphere.lower(),
-            resource_type=atlas.resource_type,
-        )
-        self.surface_atlas[key] = atlas
+        self.surface_atlas[SurfaceAtlasKey.from_resource(atlas)] = atlas
 
     def get_surface_atlas(
         self,
@@ -142,12 +186,7 @@ class GraphCache(BaseModel):
     ) -> SurfaceAtlas | None:
         """Return the matching :class:`SurfaceAtlas`, or ``None``."""
         return self.surface_atlas.get(
-            SurfaceAtlasKey(
-                space=space,
-                density=density,
-                hemisphere=hemisphere.lower(),
-                resource_type=resource_type,
-            )
+            SurfaceAtlasKey(space, density, hemisphere.lower(), resource_type)
         )
 
     def get_surface_atlases(
@@ -168,12 +207,13 @@ class GraphCache(BaseModel):
         Returns:
             All matching :class:`SurfaceAtlas` entries (may be empty).
         """
+        hemi = hemisphere.lower() if hemisphere is not None else None
         return [
             atlas
             for key, atlas in self.surface_atlas.items()
             if key.space == space
             and (density is None or key.density == density)
-            and (hemisphere is None or key.hemisphere == hemisphere.lower())
+            and (hemi is None or key.hemisphere == hemi)
             and (resource_type is None or key.resource_type == resource_type)
         ]
 
@@ -212,22 +252,16 @@ class GraphCache(BaseModel):
 
     def add_surface_annotation(self, annotation: SurfaceAnnotation) -> None:
         """Insert or overwrite a surface annotation entry."""
-        key = SurfaceAnnotationKey(
-            space=annotation.space,
-            label=annotation.label,
-            density=annotation.density,
-            hemisphere=annotation.hemisphere.lower(),
+        self.surface_annotation[SurfaceAnnotationKey.from_resource(annotation)] = (
+            annotation
         )
-        self.surface_annotation[key] = annotation
 
     def get_surface_annotation(
         self, space: str, label: str, density: str, hemisphere: Literal["left", "right"]
     ) -> SurfaceAnnotation | None:
         """Return the matching :class:`SurfaceAnnotation`, or ``None``."""
         return self.surface_annotation.get(
-            SurfaceAnnotationKey(
-                space=space, label=label, density=density, hemisphere=hemisphere.lower()
-            )
+            SurfaceAnnotationKey(space, label, density, hemisphere.lower())
         )
 
     def get_surface_annotations(
@@ -248,13 +282,14 @@ class GraphCache(BaseModel):
         Returns:
             All matching :class:`SurfaceAnnotation` entries (may be empty).
         """
+        hemi = hemisphere.lower() if hemisphere is not None else None
         return [
             annotation
             for key, annotation in self.surface_annotation.items()
             if key.space == space
             and (label is None or key.label == label)
             and (density is None or key.density == density)
-            and (hemisphere is None or key.hemisphere == hemisphere.lower())
+            and (hemi is None or key.hemisphere == hemi)
         ]
 
     def require_surface_annotation(
@@ -288,15 +323,7 @@ class GraphCache(BaseModel):
 
     def add_surface_transform(self, transform: SurfaceTransform) -> None:
         """Insert or overwrite a surface transform entry."""
-        key = SurfaceTransformKey(
-            source=transform.source_space,
-            target=transform.target_space,
-            density=transform.density,
-            hemisphere=transform.hemisphere.lower(),
-            resource_type=transform.resource_type,
-            provider=transform.provider,
-        )
-        self.surface_transform[key] = transform
+        self.surface_transform[SurfaceTransformKey.from_resource(transform)] = transform
 
     def get_surface_transform(
         self,
@@ -316,26 +343,19 @@ class GraphCache(BaseModel):
         if provider is not None:
             result = self.surface_transform.get(
                 SurfaceTransformKey(
-                    source=source,
-                    target=target,
-                    density=density,
-                    hemisphere=hemisphere.lower(),
-                    resource_type=resource_type,
-                    provider=provider,
+                    source, target, density, hemisphere.lower(), resource_type, provider
                 )
             )
             if result is not None:
                 return result
-        for key, transform in self.surface_transform.items():
-            if (
-                key.source == source
-                and key.target == target
-                and key.density == density
-                and key.hemisphere == hemisphere.lower()
-                and key.resource_type == resource_type
-            ):
-                return transform
-        return None
+        return next(
+            iter(
+                self.get_surface_transforms(
+                    source, target, density, hemisphere, resource_type
+                )
+            ),
+            None,
+        )
 
     def get_surface_transforms(
         self,
@@ -360,13 +380,14 @@ class GraphCache(BaseModel):
         Returns:
             All matching :class:`SurfaceTransform` entries (may be empty).
         """
+        hemi = hemisphere.lower() if hemisphere is not None else None
         return [
             transform
             for key, transform in self.surface_transform.items()
             if key.source == source
             and key.target == target
             and (density is None or key.density == density)
-            and (hemisphere is None or key.hemisphere == hemisphere.lower())
+            and (hemi is None or key.hemisphere == hemi)
             and (resource_type is None or key.resource_type == resource_type)
             and (provider is None or key.provider == provider)
         ]
@@ -377,22 +398,13 @@ class GraphCache(BaseModel):
 
     def add_volume_atlas(self, atlas: VolumeAtlas) -> None:
         """Insert or overwrite a volume atlas entry."""
-        key = VolumeAtlasKey(
-            space=atlas.space,
-            resolution=atlas.resolution,
-            resource_type=atlas.resource_type,
-        )
-        self.volume_atlas[key] = atlas
+        self.volume_atlas[VolumeAtlasKey.from_resource(atlas)] = atlas
 
     def get_volume_atlas(
         self, space: str, resolution: str, resource_type: str
     ) -> VolumeAtlas | None:
         """Return the matching :class:`VolumeAtlas`, or ``None``."""
-        return self.volume_atlas.get(
-            VolumeAtlasKey(
-                space=space, resolution=resolution, resource_type=resource_type
-            )
-        )
+        return self.volume_atlas.get(VolumeAtlasKey(space, resolution, resource_type))
 
     def get_volume_atlases(
         self,
@@ -448,20 +460,15 @@ class GraphCache(BaseModel):
 
     def add_volume_annotation(self, annotation: VolumeAnnotation) -> None:
         """Insert or overwrite a volume annotation entry."""
-        key = VolumeAnnotationKey(
-            space=annotation.space,
-            label=annotation.label,
-            resolution=annotation.resolution,
+        self.volume_annotation[VolumeAnnotationKey.from_resource(annotation)] = (
+            annotation
         )
-        self.volume_annotation[key] = annotation
 
     def get_volume_annotation(
         self, space: str, label: str, resolution: str
     ) -> VolumeAnnotation | None:
         """Return the matching :class:`VolumeAnnotation`, or ``None``."""
-        return self.volume_annotation.get(
-            VolumeAnnotationKey(space=space, label=label, resolution=resolution)
-        )
+        return self.volume_annotation.get(VolumeAnnotationKey(space, label, resolution))
 
     def get_volume_annotations(
         self, space: str, label: str | None = None, resolution: str | None = None
@@ -514,14 +521,7 @@ class GraphCache(BaseModel):
 
     def add_volume_transform(self, transform: VolumeTransform) -> None:
         """Insert or overwrite a volume transform entry."""
-        key = VolumeTransformKey(
-            source=transform.source_space,
-            target=transform.target_space,
-            resolution=transform.resolution,
-            resource_type=transform.resource_type,
-            provider=transform.provider,
-        )
-        self.volume_transform[key] = transform
+        self.volume_transform[VolumeTransformKey.from_resource(transform)] = transform
 
     def get_volume_transform(
         self,
@@ -539,25 +539,14 @@ class GraphCache(BaseModel):
         """
         if provider is not None:
             result = self.volume_transform.get(
-                VolumeTransformKey(
-                    source=source,
-                    target=target,
-                    resolution=resolution,
-                    resource_type=resource_type,
-                    provider=provider,
-                )
+                VolumeTransformKey(source, target, resolution, resource_type, provider)
             )
             if result is not None:
                 return result
-        for key, transform in self.volume_transform.items():
-            if (
-                key.source == source
-                and key.target == target
-                and key.resolution == resolution
-                and key.resource_type == resource_type
-            ):
-                return transform
-        return None
+        return next(
+            iter(self.get_volume_transforms(source, target, resolution, resource_type)),
+            None,
+        )
 
     def get_volume_transforms(
         self,
