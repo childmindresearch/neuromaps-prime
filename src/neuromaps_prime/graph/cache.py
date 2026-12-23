@@ -170,11 +170,11 @@ class GraphCache(BaseModel):
         """
         return [
             atlas
-            for (sp, d, h, rt), atlas in self.surface_atlas.items()
-            if sp == space
-            and (density is None or d == density)
-            and (hemisphere is None or h == hemisphere.lower())
-            and (resource_type is None or rt == resource_type)
+            for key, atlas in self.surface_atlas.items()
+            if key.space == space
+            and (density is None or key.density == density)
+            and (hemisphere is None or key.hemisphere == hemisphere.lower())
+            and (resource_type is None or key.resource_type == resource_type)
         ]
 
     def require_surface_atlas(
@@ -250,11 +250,11 @@ class GraphCache(BaseModel):
         """
         return [
             annotation
-            for (sp, lb, d, h), annotation in self.surface_annotation.items()
-            if sp == space
-            and (label is None or lb == label)
-            and (density is None or d == density)
-            and (hemisphere is None or h == hemisphere.lower())
+            for key, annotation in self.surface_annotation.items()
+            if key.space == space
+            and (label is None or key.label == label)
+            and (density is None or key.density == density)
+            and (hemisphere is None or key.hemisphere == hemisphere.lower())
         ]
 
     def require_surface_annotation(
@@ -326,13 +326,13 @@ class GraphCache(BaseModel):
             )
             if result is not None:
                 return result
-        for (src, tgt, d, h, rt, _), transform in self.surface_transform.items():
+        for key, transform in self.surface_transform.items():
             if (
-                src == source
-                and tgt == target
-                and d == density
-                and h == hemisphere.lower()
-                and rt == resource_type
+                key.source == source
+                and key.target == target
+                and key.density == density
+                and key.hemisphere == hemisphere.lower()
+                and key.resource_type == resource_type
             ):
                 return transform
         return None
@@ -362,13 +362,13 @@ class GraphCache(BaseModel):
         """
         return [
             transform
-            for (src, tgt, d, h, rt, prov), transform in self.surface_transform.items()
-            if src == source
-            and tgt == target
-            and (density is None or d == density)
-            and (hemisphere is None or h == hemisphere.lower())
-            and (resource_type is None or rt == resource_type)
-            and (provider is None or prov == provider)
+            for key, transform in self.surface_transform.items()
+            if key.source == source
+            and key.target == target
+            and (density is None or key.density == density)
+            and (hemisphere is None or key.hemisphere == hemisphere.lower())
+            and (resource_type is None or key.resource_type == resource_type)
+            and (provider is None or key.provider == provider)
         ]
 
     # ------------------------------------------------------------------ #
@@ -412,10 +412,10 @@ class GraphCache(BaseModel):
         """
         return [
             atlas
-            for (sp, res, rt), atlas in self.volume_atlas.items()
-            if sp == space
-            and (resolution is None or res == resolution)
-            and (resource_type is None or rt == resource_type)
+            for key, atlas in self.volume_atlas.items()
+            if key.space == space
+            and (resolution is None or key.resolution == resolution)
+            and (resource_type is None or key.resource_type == resource_type)
         ]
 
     def require_volume_atlas(
@@ -478,10 +478,10 @@ class GraphCache(BaseModel):
         """
         return [
             annotation
-            for (sp, lb, res), annotation in self.volume_annotation.items()
-            if sp == space
-            and (label is None or lb == label)
-            and (resolution is None or res == resolution)
+            for key, annotation in self.volume_annotation.items()
+            if key.space == space
+            and (label is None or key.label == label)
+            and (resolution is None or key.resolution == resolution)
         ]
 
     def require_volume_annotation(
@@ -549,12 +549,12 @@ class GraphCache(BaseModel):
             )
             if result is not None:
                 return result
-        for (src, tgt, res, rt, _), transform in self.volume_transform.items():
+        for key, transform in self.volume_transform.items():
             if (
-                src == source
-                and tgt == target
-                and res == resolution
-                and rt == resource_type
+                key.source == source
+                and key.target == target
+                and key.resolution == resolution
+                and key.resource_type == resource_type
             ):
                 return transform
         return None
@@ -582,12 +582,12 @@ class GraphCache(BaseModel):
         """
         return [
             transform
-            for (src, tgt, res, rt, prov), transform in self.volume_transform.items()
-            if src == source
-            and tgt == target
-            and (resolution is None or res == resolution)
-            and (resource_type is None or rt == resource_type)
-            and (provider is None or prov == provider)
+            for key, transform in self.volume_transform.items()
+            if key.source == source
+            and key.target == target
+            and (resolution is None or key.resolution == resolution)
+            and (resource_type is None or key.resource_type == resource_type)
+            and (provider is None or key.provider == provider)
         ]
 
     # ------------------------------------------------------------------ #
