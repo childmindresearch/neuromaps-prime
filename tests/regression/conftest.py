@@ -12,6 +12,7 @@ from itertools import pairwise
 import pytest
 
 from neuromaps_prime.graph import NeuromapsGraph
+from neuromaps_prime.graph.cache import SurfaceTransformKey
 from neuromaps_prime.graph.transforms.surface import EXPERIMENTAL_XFMS
 
 
@@ -76,14 +77,7 @@ def graph(request: pytest.FixtureRequest) -> NeuromapsGraph:
                     break
 
             if is_experimental:
-                cache_key = (
-                    transform.source_space,
-                    transform.target_space,
-                    transform.density,
-                    transform.hemisphere.lower(),
-                    transform.resource_type,
-                    transform.provider,
-                )
+                cache_key = SurfaceTransformKey.from_resource(transform)
                 graph._cache.surface_transform.pop(cache_key, None)
             else:
                 retained_transforms.append(transform)

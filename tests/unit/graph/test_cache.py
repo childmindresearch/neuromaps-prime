@@ -7,9 +7,18 @@ from typing import TYPE_CHECKING
 import pytest
 
 from neuromaps_prime.graph import models
-from neuromaps_prime.graph.cache import GraphCache
+from neuromaps_prime.graph.cache import (
+    GraphCache,
+    SurfaceAnnotationKey,
+    SurfaceAtlasKey,
+    SurfaceTransformKey,
+    VolumeAnnotationKey,
+    VolumeAtlasKey,
+    VolumeTransformKey,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
     from typing import Any, Literal
 
@@ -743,3 +752,118 @@ class TestGraphCacheVolume:
             )
             == []
         )
+
+
+def _make_surface_atlas(
+    f: Path, space: str, density: str, hemisphere: Literal["left", "right"], rt: str
+) -> models.SurfaceAtlas:
+    return models.SurfaceAtlas(
+        name=f"{space}_{density}_{hemisphere}_{rt}",
+        description=f"Atlas for {space}",
+        file_path=f,
+        space=space,
+        density=density,
+        hemisphere=hemisphere,
+        resource_type=rt,
+    )
+
+
+# Every field gets a distinct value so a swapped field changes the key.
+_KEY_CASES = [
+    pytest.param(
+        "surface_atlas",
+        SurfaceAtlasKey,
+        lambda f: _make_surface_atlas(f, "sp", "32k", "left", "sphere"),
+        ("sp", "32k", "left", "sphere"),
+        id="surface_atlas",
+    ),
+    pytest.param(
+        "surface_transform",
+        SurfaceTransformKey,
+        lambda f: _make_surface_transform(
+            f, "src", "tgt", "32k", "left", "sphere", provider="prov"
+        ),
+        ("src", "tgt", "32k", "left", "sphere", "prov"),
+        id="surface_transform",
+    ),
+    pytest.param(
+        "surface_annotation",
+        SurfaceAnnotationKey,
+        lambda f: _make_surface_annotation(f, "sp", "lbl", "32k", "left"),
+        ("sp", "lbl", "32k", "left"),
+        id="surface_annotation",
+    ),
+    pytest.param(
+        "volume_atlas",
+        VolumeAtlasKey,
+        lambda f: _make_volume_atlas(f, "sp", "250um", "T1w"),
+        ("sp", "250um", "T1w"),
+        id="volume_atlas",
+    ),
+    pytest.param(
+        "volume_transform",
+        VolumeTransformKey,
+        lambda f: _make_volume_transform(
+            f, "src", "tgt", "250um", "composite", provider="prov"
+        ),
+        ("src", "tgt", "250um", "composite", "prov"),
+        id="volume_transform",
+    ),
+    pytest.param(
+        "volume_annotation",
+        VolumeAnnotationKey,
+        lambda f: _make_volume_annotation(f, "sp", "lbl", "250um"),
+        ("sp", "lbl", "250um"),
+        id="volume_annotation",
+    ),
+]
+
+_SURFACE_CASES = [
+    pytest.param(*c.values[1:3], id=c.id)
+    for c in _KEY_CASES
+    if c.id.startswith("surface")
+]
+
+
+class TestGraphCacheKeys:
+    """Tests for the NamedTuple cache keys."""
+
+    @pytest.fixture
+    def f(self, tmp_path: Path) -> Path:
+        """Existing resource file."""
+        p = tmp_path / "x.gii"
+        p.touch()
+        return p
+
+    @pytest.mark.parametrize(("table", "key_cls", "make", "expected"), _KEY_CASES)
+    def test_from_resource_and_add(
+        self,
+        f: Path,
+        table: str,
+        key_cls: type,
+        make: Callable[[Path], Any],
+        expected: tuple[str, ...],
+    ) -> None:
+        """Keys keep field order and add_* stores them, equal to a plain tuple."""
+        resource = make(f)
+        key = key_cls.from_resource(resource)
+        assert isinstance(key, key_cls)
+        assert key == expected
+
+        cache = GraphCache()
+        getattr(cache, f"add_{table}")(resource)
+
+        stored = getattr(cache, table)
+        assert list(stored) == [expected]
+        assert isinstance(next(iter(stored)), key_cls)
+        assert stored[expected] is resource
+
+    @pytest.mark.parametrize(("key_cls", "make"), _SURFACE_CASES)
+    def test_from_resource_lowercases_hemisphere(
+        self, f: Path, key_cls: type, make: Callable[[Path], Any]
+    ) -> None:
+        """from_resource lowercases the hemisphere of a surface resource."""
+        # model_copy skips validation, so a mixed-case hemisphere is allowed.
+        resource = make(f).model_copy(update={"hemisphere": "Left"})
+
+        assert key_cls.from_resource(resource).hemisphere == "left"
