@@ -251,7 +251,7 @@ jobs:
 
     - name: Create or update PR comment
       if: steps.find-comment.outcome == 'success'
-      uses: peter-evans/create-or-update-comment@v5.0.0
+      uses: peter-evans/create-or-update-comment@v5.0.1
       with:
         issue-number: ${{ github.event.pull_request.number }}
         comment-id: ${{ steps.find-comment.outputs.comment-id }}
@@ -476,7 +476,7 @@ jobs:
 
     - name: Point PR comment at the recorded plot
       if: steps.find-comment.outcome == 'success'
-      uses: peter-evans/create-or-update-comment@v5.0.0
+      uses: peter-evans/create-or-update-comment@v5.0.1
       with:
         issue-number: ${{ github.event.pull_request.number }}
         comment-id: ${{ steps.find-comment.outputs.comment-id }}
@@ -597,7 +597,7 @@ jobs:
       # Only re-point a comment that exists; find-comment succeeds (empty
       # comment-id) when it finds none, which would otherwise create one.
       if: steps.find-comment.outputs.comment-id != ''
-      uses: peter-evans/create-or-update-comment@v5.0.0
+      uses: peter-evans/create-or-update-comment@v5.0.1
       with:
         issue-number: ${{ github.event.pull_request.number }}
         comment-id: ${{ steps.find-comment.outputs.comment-id }}
