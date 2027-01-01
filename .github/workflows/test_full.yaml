@@ -243,7 +243,7 @@ jobs:
     - name: Find existing report comment
       if: github.event_name == 'pull_request' && steps.report.outcome == 'success'
       id: find-comment
-      uses: peter-evans/find-comment@v4.0.0
+      uses: peter-evans/find-comment@v4.0.1
       with:
         issue-number: ${{ github.event.pull_request.number }}
         comment-author: github-actions[bot]
@@ -468,7 +468,7 @@ jobs:
     - name: Find existing report comment
       if: steps.record.outcome == 'success'
       id: find-comment
-      uses: peter-evans/find-comment@v4.0.0
+      uses: peter-evans/find-comment@v4.0.1
       with:
         issue-number: ${{ github.event.pull_request.number }}
         comment-author: github-actions[bot]
@@ -587,7 +587,7 @@ jobs:
     steps:
     - name: Find existing report comment
       id: find-comment
-      uses: peter-evans/find-comment@v4.0.0
+      uses: peter-evans/find-comment@v4.0.1
       with:
         issue-number: ${{ github.event.pull_request.number }}
         comment-author: github-actions[bot]
